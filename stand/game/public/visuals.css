@@ -1,0 +1,866 @@
+/* Иллюстрации UWU: рубашки, проводница, награды, кузня осколков и оформление профиля. */
+.back-art { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.op-card::before, .pull-res .back::before, .pull-res .back::after { content: none; }
+.pull-res .back { background: #2b2039; }
+/* рубашки в сетке — копии под размер карты: полная 400×600, ужатая видеочипом в 3–4 раза при перевороте, рвала тонкие линии */
+.pull-res [data-r="common"] .back { background: url('/visuals/back-common-240.webp') center / cover; }
+.pull-res [data-r="common"] .back { background-image: image-set(url('/visuals/back-common-96.webp') 1x, url('/visuals/back-common-160.webp') 2x, url('/visuals/back-common-240.webp') 3x); }
+.pull-res.one [data-r="common"] .back { background-image: url('/visuals/back-common.webp'); }
+.pull-res [data-r="rare"] .back { background: url('/visuals/back-rare-240.webp') center / cover; }
+.pull-res [data-r="rare"] .back { background-image: image-set(url('/visuals/back-rare-96.webp') 1x, url('/visuals/back-rare-160.webp') 2x, url('/visuals/back-rare-240.webp') 3x); }
+.pull-res.one [data-r="rare"] .back { background-image: url('/visuals/back-rare.webp'); }
+.pull-res [data-r="epic"] .back { background: url('/visuals/back-epic-240.webp') center / cover; }
+.pull-res [data-r="epic"] .back { background-image: image-set(url('/visuals/back-epic-96.webp') 1x, url('/visuals/back-epic-160.webp') 2x, url('/visuals/back-epic-240.webp') 3x); }
+.pull-res.one [data-r="epic"] .back { background-image: url('/visuals/back-epic.webp'); }
+.pull-res [data-r="legendary"] .back { background: url('/visuals/back-legendary-240.webp') center / cover; }
+.pull-res [data-r="legendary"] .back { background-image: image-set(url('/visuals/back-legendary-96.webp') 1x, url('/visuals/back-legendary-160.webp') 2x, url('/visuals/back-legendary-240.webp') 3x); }
+.pull-res.one [data-r="legendary"] .back { background-image: url('/visuals/back-legendary.webp'); }
+.pull-res [data-r="mythic"] .back { background: url('/visuals/back-mythic-240.webp') center / cover; }
+.pull-res [data-r="mythic"] .back { background-image: image-set(url('/visuals/back-mythic-96.webp') 1x, url('/visuals/back-mythic-160.webp') 2x, url('/visuals/back-mythic-240.webp') 3x); }
+.pull-res.one [data-r="mythic"] .back { background-image: url('/visuals/back-mythic.webp'); }
+/* своя рубашка у карт верса Ван-Пис (fx.js backSrc): те же размеры, что у общих */
+.pull-res [data-v="onepiece"][data-r="common"] .back { background: url('/visuals/back-onepiece-common-240.webp') center / cover; }
+.pull-res [data-v="onepiece"][data-r="common"] .back { background-image: image-set(url('/visuals/back-onepiece-common-96.webp') 1x, url('/visuals/back-onepiece-common-160.webp') 2x, url('/visuals/back-onepiece-common-240.webp') 3x); }
+.pull-res.one [data-v="onepiece"][data-r="common"] .back { background-image: url('/visuals/back-onepiece-common.webp'); }
+.pull-res [data-v="onepiece"][data-r="rare"] .back { background: url('/visuals/back-onepiece-rare-240.webp') center / cover; }
+.pull-res [data-v="onepiece"][data-r="rare"] .back { background-image: image-set(url('/visuals/back-onepiece-rare-96.webp') 1x, url('/visuals/back-onepiece-rare-160.webp') 2x, url('/visuals/back-onepiece-rare-240.webp') 3x); }
+.pull-res.one [data-v="onepiece"][data-r="rare"] .back { background-image: url('/visuals/back-onepiece-rare.webp'); }
+.pull-res [data-v="onepiece"][data-r="epic"] .back { background: url('/visuals/back-onepiece-epic-240.webp') center / cover; }
+.pull-res [data-v="onepiece"][data-r="epic"] .back { background-image: image-set(url('/visuals/back-onepiece-epic-96.webp') 1x, url('/visuals/back-onepiece-epic-160.webp') 2x, url('/visuals/back-onepiece-epic-240.webp') 3x); }
+.pull-res.one [data-v="onepiece"][data-r="epic"] .back { background-image: url('/visuals/back-onepiece-epic.webp'); }
+.pull-res [data-v="onepiece"][data-r="legendary"] .back { background: url('/visuals/back-onepiece-legendary-240.webp') center / cover; }
+.pull-res [data-v="onepiece"][data-r="legendary"] .back { background-image: image-set(url('/visuals/back-onepiece-legendary-96.webp') 1x, url('/visuals/back-onepiece-legendary-160.webp') 2x, url('/visuals/back-onepiece-legendary-240.webp') 3x); }
+.pull-res.one [data-v="onepiece"][data-r="legendary"] .back { background-image: url('/visuals/back-onepiece-legendary.webp'); }
+.pull-res [data-v="onepiece"][data-r="mythic"] .back { background: url('/visuals/back-onepiece-mythic-240.webp') center / cover; }
+.pull-res [data-v="onepiece"][data-r="mythic"] .back { background-image: image-set(url('/visuals/back-onepiece-mythic-96.webp') 1x, url('/visuals/back-onepiece-mythic-160.webp') 2x, url('/visuals/back-onepiece-mythic-240.webp') 3x); }
+.pull-res.one [data-v="onepiece"][data-r="mythic"] .back { background-image: url('/visuals/back-onepiece-mythic.webp'); }
+/* своя рубашка (30.11.2026, «Геншин Импакт»: дворец Царицы в Снежной, по бокам примогемы, снизу глаза бога): Геншин Импакт — сцена верса, дуотон редкости, своя обводка у каждого; сборка — E:/uwu-trial/scenes/verse-backs (back.py, orn.py, install.py), заявки — tools/prompts/verse-backs.md */
+.pull-res [data-v="genshin"][data-r="common"] .back { background: url('/visuals/back-genshin-common-240.webp') center / cover; }
+.pull-res [data-v="genshin"][data-r="common"] .back { background-image: image-set(url('/visuals/back-genshin-common-96.webp') 1x, url('/visuals/back-genshin-common-160.webp') 2x, url('/visuals/back-genshin-common-240.webp') 3x); }
+.pull-res.one [data-v="genshin"][data-r="common"] .back { background-image: url('/visuals/back-genshin-common.webp'); }
+.pull-res [data-v="genshin"][data-r="rare"] .back { background: url('/visuals/back-genshin-rare-240.webp') center / cover; }
+.pull-res [data-v="genshin"][data-r="rare"] .back { background-image: image-set(url('/visuals/back-genshin-rare-96.webp') 1x, url('/visuals/back-genshin-rare-160.webp') 2x, url('/visuals/back-genshin-rare-240.webp') 3x); }
+.pull-res.one [data-v="genshin"][data-r="rare"] .back { background-image: url('/visuals/back-genshin-rare.webp'); }
+.pull-res [data-v="genshin"][data-r="epic"] .back { background: url('/visuals/back-genshin-epic-240.webp') center / cover; }
+.pull-res [data-v="genshin"][data-r="epic"] .back { background-image: image-set(url('/visuals/back-genshin-epic-96.webp') 1x, url('/visuals/back-genshin-epic-160.webp') 2x, url('/visuals/back-genshin-epic-240.webp') 3x); }
+.pull-res.one [data-v="genshin"][data-r="epic"] .back { background-image: url('/visuals/back-genshin-epic.webp'); }
+.pull-res [data-v="genshin"][data-r="legendary"] .back { background: url('/visuals/back-genshin-legendary-240.webp') center / cover; }
+.pull-res [data-v="genshin"][data-r="legendary"] .back { background-image: image-set(url('/visuals/back-genshin-legendary-96.webp') 1x, url('/visuals/back-genshin-legendary-160.webp') 2x, url('/visuals/back-genshin-legendary-240.webp') 3x); }
+.pull-res.one [data-v="genshin"][data-r="legendary"] .back { background-image: url('/visuals/back-genshin-legendary.webp'); }
+.pull-res [data-v="genshin"][data-r="mythic"] .back { background: url('/visuals/back-genshin-mythic-240.webp') center / cover; }
+.pull-res [data-v="genshin"][data-r="mythic"] .back { background-image: image-set(url('/visuals/back-genshin-mythic-96.webp') 1x, url('/visuals/back-genshin-mythic-160.webp') 2x, url('/visuals/back-genshin-mythic-240.webp') 3x); }
+.pull-res.one [data-v="genshin"][data-r="mythic"] .back { background-image: url('/visuals/back-genshin-mythic.webp'); }
+/* свои рубашки ещё у восьми версов (20.11.2026, хозяин игры: «а обложки то добавь на все версы которые мы сделали»): Наруто, Блич, Магическая битва, Клинок, Атака титанов, Ванпанчмен, Хвост Феи, Человек-бензопила — сцена верса, дуотон редкости, своя обводка у каждого; сборка — E:/uwu-trial/scenes/verse-backs (back.py, orn.py, install.py), заявки — tools/prompts/verse-backs.md */
+.pull-res [data-v="naruto"][data-r="common"] .back { background: url('/visuals/back-naruto-common-240.webp') center / cover; }
+.pull-res [data-v="naruto"][data-r="common"] .back { background-image: image-set(url('/visuals/back-naruto-common-96.webp') 1x, url('/visuals/back-naruto-common-160.webp') 2x, url('/visuals/back-naruto-common-240.webp') 3x); }
+.pull-res.one [data-v="naruto"][data-r="common"] .back { background-image: url('/visuals/back-naruto-common.webp'); }
+.pull-res [data-v="naruto"][data-r="rare"] .back { background: url('/visuals/back-naruto-rare-240.webp') center / cover; }
+.pull-res [data-v="naruto"][data-r="rare"] .back { background-image: image-set(url('/visuals/back-naruto-rare-96.webp') 1x, url('/visuals/back-naruto-rare-160.webp') 2x, url('/visuals/back-naruto-rare-240.webp') 3x); }
+.pull-res.one [data-v="naruto"][data-r="rare"] .back { background-image: url('/visuals/back-naruto-rare.webp'); }
+.pull-res [data-v="naruto"][data-r="epic"] .back { background: url('/visuals/back-naruto-epic-240.webp') center / cover; }
+.pull-res [data-v="naruto"][data-r="epic"] .back { background-image: image-set(url('/visuals/back-naruto-epic-96.webp') 1x, url('/visuals/back-naruto-epic-160.webp') 2x, url('/visuals/back-naruto-epic-240.webp') 3x); }
+.pull-res.one [data-v="naruto"][data-r="epic"] .back { background-image: url('/visuals/back-naruto-epic.webp'); }
+.pull-res [data-v="naruto"][data-r="legendary"] .back { background: url('/visuals/back-naruto-legendary-240.webp') center / cover; }
+.pull-res [data-v="naruto"][data-r="legendary"] .back { background-image: image-set(url('/visuals/back-naruto-legendary-96.webp') 1x, url('/visuals/back-naruto-legendary-160.webp') 2x, url('/visuals/back-naruto-legendary-240.webp') 3x); }
+.pull-res.one [data-v="naruto"][data-r="legendary"] .back { background-image: url('/visuals/back-naruto-legendary.webp'); }
+.pull-res [data-v="naruto"][data-r="mythic"] .back { background: url('/visuals/back-naruto-mythic-240.webp') center / cover; }
+.pull-res [data-v="naruto"][data-r="mythic"] .back { background-image: image-set(url('/visuals/back-naruto-mythic-96.webp') 1x, url('/visuals/back-naruto-mythic-160.webp') 2x, url('/visuals/back-naruto-mythic-240.webp') 3x); }
+.pull-res.one [data-v="naruto"][data-r="mythic"] .back { background-image: url('/visuals/back-naruto-mythic.webp'); }
+.pull-res [data-v="bleach"][data-r="common"] .back { background: url('/visuals/back-bleach-common-240.webp') center / cover; }
+.pull-res [data-v="bleach"][data-r="common"] .back { background-image: image-set(url('/visuals/back-bleach-common-96.webp') 1x, url('/visuals/back-bleach-common-160.webp') 2x, url('/visuals/back-bleach-common-240.webp') 3x); }
+.pull-res.one [data-v="bleach"][data-r="common"] .back { background-image: url('/visuals/back-bleach-common.webp'); }
+.pull-res [data-v="bleach"][data-r="rare"] .back { background: url('/visuals/back-bleach-rare-240.webp') center / cover; }
+.pull-res [data-v="bleach"][data-r="rare"] .back { background-image: image-set(url('/visuals/back-bleach-rare-96.webp') 1x, url('/visuals/back-bleach-rare-160.webp') 2x, url('/visuals/back-bleach-rare-240.webp') 3x); }
+.pull-res.one [data-v="bleach"][data-r="rare"] .back { background-image: url('/visuals/back-bleach-rare.webp'); }
+.pull-res [data-v="bleach"][data-r="epic"] .back { background: url('/visuals/back-bleach-epic-240.webp') center / cover; }
+.pull-res [data-v="bleach"][data-r="epic"] .back { background-image: image-set(url('/visuals/back-bleach-epic-96.webp') 1x, url('/visuals/back-bleach-epic-160.webp') 2x, url('/visuals/back-bleach-epic-240.webp') 3x); }
+.pull-res.one [data-v="bleach"][data-r="epic"] .back { background-image: url('/visuals/back-bleach-epic.webp'); }
+.pull-res [data-v="bleach"][data-r="legendary"] .back { background: url('/visuals/back-bleach-legendary-240.webp') center / cover; }
+.pull-res [data-v="bleach"][data-r="legendary"] .back { background-image: image-set(url('/visuals/back-bleach-legendary-96.webp') 1x, url('/visuals/back-bleach-legendary-160.webp') 2x, url('/visuals/back-bleach-legendary-240.webp') 3x); }
+.pull-res.one [data-v="bleach"][data-r="legendary"] .back { background-image: url('/visuals/back-bleach-legendary.webp'); }
+.pull-res [data-v="bleach"][data-r="mythic"] .back { background: url('/visuals/back-bleach-mythic-240.webp') center / cover; }
+.pull-res [data-v="bleach"][data-r="mythic"] .back { background-image: image-set(url('/visuals/back-bleach-mythic-96.webp') 1x, url('/visuals/back-bleach-mythic-160.webp') 2x, url('/visuals/back-bleach-mythic-240.webp') 3x); }
+.pull-res.one [data-v="bleach"][data-r="mythic"] .back { background-image: url('/visuals/back-bleach-mythic.webp'); }
+.pull-res [data-v="jjk"][data-r="common"] .back { background: url('/visuals/back-jjk-common-240.webp') center / cover; }
+.pull-res [data-v="jjk"][data-r="common"] .back { background-image: image-set(url('/visuals/back-jjk-common-96.webp') 1x, url('/visuals/back-jjk-common-160.webp') 2x, url('/visuals/back-jjk-common-240.webp') 3x); }
+.pull-res.one [data-v="jjk"][data-r="common"] .back { background-image: url('/visuals/back-jjk-common.webp'); }
+.pull-res [data-v="jjk"][data-r="rare"] .back { background: url('/visuals/back-jjk-rare-240.webp') center / cover; }
+.pull-res [data-v="jjk"][data-r="rare"] .back { background-image: image-set(url('/visuals/back-jjk-rare-96.webp') 1x, url('/visuals/back-jjk-rare-160.webp') 2x, url('/visuals/back-jjk-rare-240.webp') 3x); }
+.pull-res.one [data-v="jjk"][data-r="rare"] .back { background-image: url('/visuals/back-jjk-rare.webp'); }
+.pull-res [data-v="jjk"][data-r="epic"] .back { background: url('/visuals/back-jjk-epic-240.webp') center / cover; }
+.pull-res [data-v="jjk"][data-r="epic"] .back { background-image: image-set(url('/visuals/back-jjk-epic-96.webp') 1x, url('/visuals/back-jjk-epic-160.webp') 2x, url('/visuals/back-jjk-epic-240.webp') 3x); }
+.pull-res.one [data-v="jjk"][data-r="epic"] .back { background-image: url('/visuals/back-jjk-epic.webp'); }
+.pull-res [data-v="jjk"][data-r="legendary"] .back { background: url('/visuals/back-jjk-legendary-240.webp') center / cover; }
+.pull-res [data-v="jjk"][data-r="legendary"] .back { background-image: image-set(url('/visuals/back-jjk-legendary-96.webp') 1x, url('/visuals/back-jjk-legendary-160.webp') 2x, url('/visuals/back-jjk-legendary-240.webp') 3x); }
+.pull-res.one [data-v="jjk"][data-r="legendary"] .back { background-image: url('/visuals/back-jjk-legendary.webp'); }
+.pull-res [data-v="jjk"][data-r="mythic"] .back { background: url('/visuals/back-jjk-mythic-240.webp') center / cover; }
+.pull-res [data-v="jjk"][data-r="mythic"] .back { background-image: image-set(url('/visuals/back-jjk-mythic-96.webp') 1x, url('/visuals/back-jjk-mythic-160.webp') 2x, url('/visuals/back-jjk-mythic-240.webp') 3x); }
+.pull-res.one [data-v="jjk"][data-r="mythic"] .back { background-image: url('/visuals/back-jjk-mythic.webp'); }
+.pull-res [data-v="kny"][data-r="common"] .back { background: url('/visuals/back-kny-common-240.webp') center / cover; }
+.pull-res [data-v="kny"][data-r="common"] .back { background-image: image-set(url('/visuals/back-kny-common-96.webp') 1x, url('/visuals/back-kny-common-160.webp') 2x, url('/visuals/back-kny-common-240.webp') 3x); }
+.pull-res.one [data-v="kny"][data-r="common"] .back { background-image: url('/visuals/back-kny-common.webp'); }
+.pull-res [data-v="kny"][data-r="rare"] .back { background: url('/visuals/back-kny-rare-240.webp') center / cover; }
+.pull-res [data-v="kny"][data-r="rare"] .back { background-image: image-set(url('/visuals/back-kny-rare-96.webp') 1x, url('/visuals/back-kny-rare-160.webp') 2x, url('/visuals/back-kny-rare-240.webp') 3x); }
+.pull-res.one [data-v="kny"][data-r="rare"] .back { background-image: url('/visuals/back-kny-rare.webp'); }
+.pull-res [data-v="kny"][data-r="epic"] .back { background: url('/visuals/back-kny-epic-240.webp') center / cover; }
+.pull-res [data-v="kny"][data-r="epic"] .back { background-image: image-set(url('/visuals/back-kny-epic-96.webp') 1x, url('/visuals/back-kny-epic-160.webp') 2x, url('/visuals/back-kny-epic-240.webp') 3x); }
+.pull-res.one [data-v="kny"][data-r="epic"] .back { background-image: url('/visuals/back-kny-epic.webp'); }
+.pull-res [data-v="kny"][data-r="legendary"] .back { background: url('/visuals/back-kny-legendary-240.webp') center / cover; }
+.pull-res [data-v="kny"][data-r="legendary"] .back { background-image: image-set(url('/visuals/back-kny-legendary-96.webp') 1x, url('/visuals/back-kny-legendary-160.webp') 2x, url('/visuals/back-kny-legendary-240.webp') 3x); }
+.pull-res.one [data-v="kny"][data-r="legendary"] .back { background-image: url('/visuals/back-kny-legendary.webp'); }
+.pull-res [data-v="kny"][data-r="mythic"] .back { background: url('/visuals/back-kny-mythic-240.webp') center / cover; }
+.pull-res [data-v="kny"][data-r="mythic"] .back { background-image: image-set(url('/visuals/back-kny-mythic-96.webp') 1x, url('/visuals/back-kny-mythic-160.webp') 2x, url('/visuals/back-kny-mythic-240.webp') 3x); }
+.pull-res.one [data-v="kny"][data-r="mythic"] .back { background-image: url('/visuals/back-kny-mythic.webp'); }
+.pull-res [data-v="aot"][data-r="common"] .back { background: url('/visuals/back-aot-common-240.webp') center / cover; }
+.pull-res [data-v="aot"][data-r="common"] .back { background-image: image-set(url('/visuals/back-aot-common-96.webp') 1x, url('/visuals/back-aot-common-160.webp') 2x, url('/visuals/back-aot-common-240.webp') 3x); }
+.pull-res.one [data-v="aot"][data-r="common"] .back { background-image: url('/visuals/back-aot-common.webp'); }
+.pull-res [data-v="aot"][data-r="rare"] .back { background: url('/visuals/back-aot-rare-240.webp') center / cover; }
+.pull-res [data-v="aot"][data-r="rare"] .back { background-image: image-set(url('/visuals/back-aot-rare-96.webp') 1x, url('/visuals/back-aot-rare-160.webp') 2x, url('/visuals/back-aot-rare-240.webp') 3x); }
+.pull-res.one [data-v="aot"][data-r="rare"] .back { background-image: url('/visuals/back-aot-rare.webp'); }
+.pull-res [data-v="aot"][data-r="epic"] .back { background: url('/visuals/back-aot-epic-240.webp') center / cover; }
+.pull-res [data-v="aot"][data-r="epic"] .back { background-image: image-set(url('/visuals/back-aot-epic-96.webp') 1x, url('/visuals/back-aot-epic-160.webp') 2x, url('/visuals/back-aot-epic-240.webp') 3x); }
+.pull-res.one [data-v="aot"][data-r="epic"] .back { background-image: url('/visuals/back-aot-epic.webp'); }
+.pull-res [data-v="aot"][data-r="legendary"] .back { background: url('/visuals/back-aot-legendary-240.webp') center / cover; }
+.pull-res [data-v="aot"][data-r="legendary"] .back { background-image: image-set(url('/visuals/back-aot-legendary-96.webp') 1x, url('/visuals/back-aot-legendary-160.webp') 2x, url('/visuals/back-aot-legendary-240.webp') 3x); }
+.pull-res.one [data-v="aot"][data-r="legendary"] .back { background-image: url('/visuals/back-aot-legendary.webp'); }
+.pull-res [data-v="aot"][data-r="mythic"] .back { background: url('/visuals/back-aot-mythic-240.webp') center / cover; }
+.pull-res [data-v="aot"][data-r="mythic"] .back { background-image: image-set(url('/visuals/back-aot-mythic-96.webp') 1x, url('/visuals/back-aot-mythic-160.webp') 2x, url('/visuals/back-aot-mythic-240.webp') 3x); }
+.pull-res.one [data-v="aot"][data-r="mythic"] .back { background-image: url('/visuals/back-aot-mythic.webp'); }
+.pull-res [data-v="opm"][data-r="common"] .back { background: url('/visuals/back-opm-common-240.webp') center / cover; }
+.pull-res [data-v="opm"][data-r="common"] .back { background-image: image-set(url('/visuals/back-opm-common-96.webp') 1x, url('/visuals/back-opm-common-160.webp') 2x, url('/visuals/back-opm-common-240.webp') 3x); }
+.pull-res.one [data-v="opm"][data-r="common"] .back { background-image: url('/visuals/back-opm-common.webp'); }
+.pull-res [data-v="opm"][data-r="rare"] .back { background: url('/visuals/back-opm-rare-240.webp') center / cover; }
+.pull-res [data-v="opm"][data-r="rare"] .back { background-image: image-set(url('/visuals/back-opm-rare-96.webp') 1x, url('/visuals/back-opm-rare-160.webp') 2x, url('/visuals/back-opm-rare-240.webp') 3x); }
+.pull-res.one [data-v="opm"][data-r="rare"] .back { background-image: url('/visuals/back-opm-rare.webp'); }
+.pull-res [data-v="opm"][data-r="epic"] .back { background: url('/visuals/back-opm-epic-240.webp') center / cover; }
+.pull-res [data-v="opm"][data-r="epic"] .back { background-image: image-set(url('/visuals/back-opm-epic-96.webp') 1x, url('/visuals/back-opm-epic-160.webp') 2x, url('/visuals/back-opm-epic-240.webp') 3x); }
+.pull-res.one [data-v="opm"][data-r="epic"] .back { background-image: url('/visuals/back-opm-epic.webp'); }
+.pull-res [data-v="opm"][data-r="legendary"] .back { background: url('/visuals/back-opm-legendary-240.webp') center / cover; }
+.pull-res [data-v="opm"][data-r="legendary"] .back { background-image: image-set(url('/visuals/back-opm-legendary-96.webp') 1x, url('/visuals/back-opm-legendary-160.webp') 2x, url('/visuals/back-opm-legendary-240.webp') 3x); }
+.pull-res.one [data-v="opm"][data-r="legendary"] .back { background-image: url('/visuals/back-opm-legendary.webp'); }
+.pull-res [data-v="opm"][data-r="mythic"] .back { background: url('/visuals/back-opm-mythic-240.webp') center / cover; }
+.pull-res [data-v="opm"][data-r="mythic"] .back { background-image: image-set(url('/visuals/back-opm-mythic-96.webp') 1x, url('/visuals/back-opm-mythic-160.webp') 2x, url('/visuals/back-opm-mythic-240.webp') 3x); }
+.pull-res.one [data-v="opm"][data-r="mythic"] .back { background-image: url('/visuals/back-opm-mythic.webp'); }
+.pull-res [data-v="ft"][data-r="common"] .back { background: url('/visuals/back-ft-common-240.webp') center / cover; }
+.pull-res [data-v="ft"][data-r="common"] .back { background-image: image-set(url('/visuals/back-ft-common-96.webp') 1x, url('/visuals/back-ft-common-160.webp') 2x, url('/visuals/back-ft-common-240.webp') 3x); }
+.pull-res.one [data-v="ft"][data-r="common"] .back { background-image: url('/visuals/back-ft-common.webp'); }
+.pull-res [data-v="ft"][data-r="rare"] .back { background: url('/visuals/back-ft-rare-240.webp') center / cover; }
+.pull-res [data-v="ft"][data-r="rare"] .back { background-image: image-set(url('/visuals/back-ft-rare-96.webp') 1x, url('/visuals/back-ft-rare-160.webp') 2x, url('/visuals/back-ft-rare-240.webp') 3x); }
+.pull-res.one [data-v="ft"][data-r="rare"] .back { background-image: url('/visuals/back-ft-rare.webp'); }
+.pull-res [data-v="ft"][data-r="epic"] .back { background: url('/visuals/back-ft-epic-240.webp') center / cover; }
+.pull-res [data-v="ft"][data-r="epic"] .back { background-image: image-set(url('/visuals/back-ft-epic-96.webp') 1x, url('/visuals/back-ft-epic-160.webp') 2x, url('/visuals/back-ft-epic-240.webp') 3x); }
+.pull-res.one [data-v="ft"][data-r="epic"] .back { background-image: url('/visuals/back-ft-epic.webp'); }
+.pull-res [data-v="ft"][data-r="legendary"] .back { background: url('/visuals/back-ft-legendary-240.webp') center / cover; }
+.pull-res [data-v="ft"][data-r="legendary"] .back { background-image: image-set(url('/visuals/back-ft-legendary-96.webp') 1x, url('/visuals/back-ft-legendary-160.webp') 2x, url('/visuals/back-ft-legendary-240.webp') 3x); }
+.pull-res.one [data-v="ft"][data-r="legendary"] .back { background-image: url('/visuals/back-ft-legendary.webp'); }
+.pull-res [data-v="ft"][data-r="mythic"] .back { background: url('/visuals/back-ft-mythic-240.webp') center / cover; }
+.pull-res [data-v="ft"][data-r="mythic"] .back { background-image: image-set(url('/visuals/back-ft-mythic-96.webp') 1x, url('/visuals/back-ft-mythic-160.webp') 2x, url('/visuals/back-ft-mythic-240.webp') 3x); }
+.pull-res.one [data-v="ft"][data-r="mythic"] .back { background-image: url('/visuals/back-ft-mythic.webp'); }
+.pull-res [data-v="csm"][data-r="common"] .back { background: url('/visuals/back-csm-common-240.webp') center / cover; }
+.pull-res [data-v="csm"][data-r="common"] .back { background-image: image-set(url('/visuals/back-csm-common-96.webp') 1x, url('/visuals/back-csm-common-160.webp') 2x, url('/visuals/back-csm-common-240.webp') 3x); }
+.pull-res.one [data-v="csm"][data-r="common"] .back { background-image: url('/visuals/back-csm-common.webp'); }
+.pull-res [data-v="csm"][data-r="rare"] .back { background: url('/visuals/back-csm-rare-240.webp') center / cover; }
+.pull-res [data-v="csm"][data-r="rare"] .back { background-image: image-set(url('/visuals/back-csm-rare-96.webp') 1x, url('/visuals/back-csm-rare-160.webp') 2x, url('/visuals/back-csm-rare-240.webp') 3x); }
+.pull-res.one [data-v="csm"][data-r="rare"] .back { background-image: url('/visuals/back-csm-rare.webp'); }
+.pull-res [data-v="csm"][data-r="epic"] .back { background: url('/visuals/back-csm-epic-240.webp') center / cover; }
+.pull-res [data-v="csm"][data-r="epic"] .back { background-image: image-set(url('/visuals/back-csm-epic-96.webp') 1x, url('/visuals/back-csm-epic-160.webp') 2x, url('/visuals/back-csm-epic-240.webp') 3x); }
+.pull-res.one [data-v="csm"][data-r="epic"] .back { background-image: url('/visuals/back-csm-epic.webp'); }
+.pull-res [data-v="csm"][data-r="legendary"] .back { background: url('/visuals/back-csm-legendary-240.webp') center / cover; }
+.pull-res [data-v="csm"][data-r="legendary"] .back { background-image: image-set(url('/visuals/back-csm-legendary-96.webp') 1x, url('/visuals/back-csm-legendary-160.webp') 2x, url('/visuals/back-csm-legendary-240.webp') 3x); }
+.pull-res.one [data-v="csm"][data-r="legendary"] .back { background-image: url('/visuals/back-csm-legendary.webp'); }
+.pull-res [data-v="csm"][data-r="mythic"] .back { background: url('/visuals/back-csm-mythic-240.webp') center / cover; }
+.pull-res [data-v="csm"][data-r="mythic"] .back { background-image: image-set(url('/visuals/back-csm-mythic-96.webp') 1x, url('/visuals/back-csm-mythic-160.webp') 2x, url('/visuals/back-csm-mythic-240.webp') 3x); }
+.pull-res.one [data-v="csm"][data-r="mythic"] .back { background-image: url('/visuals/back-csm-mythic.webp'); }
+
+.coach-mascot img, .reward-emblem .mascot-face {
+  position: absolute; width: 210%; max-width: none; height: auto;
+  left: 50%; top: -10%; transform: translateX(-50%);
+}
+.reward-emblem { position: relative; overflow: hidden; }
+
+.reward-art { display: block; position: relative; width: 100%; aspect-ratio: 1; }
+.reward-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.reward-art .reward-open { position: absolute; inset: 0; opacity: 0; transform: translateY(8px) scale(.95); }
+.ch-wrap.open .reward-closed, .gf-wrap.open .reward-closed { opacity: 0; transform: scale(.94); }
+.ch-wrap.open .reward-open, .gf-wrap.open .reward-open { opacity: 1; transform: none; }
+.reward-art img { transition: opacity .4s ease, transform .55s var(--out); }
+.ch-box .reward-art { width: 100%; }
+.ch-guide { width: 72px; height: 72px; position: absolute; right: 20px; bottom: 20px; object-fit: contain; }
+.gf-mini img { display: block; width: 100%; }
+.gf-env .reward-art { filter: drop-shadow(0 12px 18px #0006); }
+.ss-casket-art { width: 72px; height: 72px; object-fit: contain; flex: none; position: relative; }
+.forge-hero {
+  min-height: 190px; padding: 24px 18px; margin-bottom: 12px; border-radius: 20px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  /* шапка — своя широкая картинка (17.11.2026, Nano Banana Pro): текст слева на затемнении, кузня справа открыта;
+     forge-smithy.webp (2:3) — фон сцены перековки (.fg-wrap), с того же дня тоже во дворце */
+  background: linear-gradient(90deg, #1c1327eb, #1c1327b0 34%, #1c132700 62%), linear-gradient(0deg, #1c1327c4, #1c132700 60%),
+    url('/visuals/forge-hero.webp') center 55% / cover;
+  box-shadow: inset 0 0 0 1px #e9bbf43d;
+}
+.forge-hero h2 { margin: 0; color: #f9e3ff; }
+.forge-hero p { margin: 6px 0 0; max-width: 260px; color: #e9d7f0; font-size: 13px; }
+.fg-wrap {
+  background: linear-gradient(0deg, #160e22e8, #190f247d 45%, #190f24c9),
+    url('/visuals/forge-smithy.webp?v=3') center / cover; /* v3 — кузня во дворце (17.11.2026) */
+}
+
+.fr-prev.prof-ava { width: 62px; height: auto; border-radius: 10px; margin: 5px 0; }
+.fr-prev.prof-ava > .card { height: auto; font-size: 5px; }
+.fr-prev .card .aura, .fr-prev .card .edge { display: none; }
+.fr-prev .card .stars svg, .fr-prev .card .stars.lt i { animation: none; }
+.prof-ava.pf[class*="pf-look-"] { display: grid; place-items: center; aspect-ratio: 2 / 3; }
+.prof-ava.pf[class*="pf-look-"] > .card { position: relative; z-index: 0; width: 100%; }
+.prof-ava.pf[class*="pf-look-"] > .lvl-badge { z-index: 5; }
+
+.pf[class*="pf-look-"] { position: relative; overflow: visible; }
+.pf[class*="pf-look-"]::after {
+  content: ''; position: absolute; pointer-events: none; z-index: 4;
+  width: 124%; height: 124%; left: 50%; top: 50%; inset-inline-end: auto; bottom: auto;
+  margin: 0; padding: 0; border: 0; border-radius: 0;
+  transform: translate(-50%, -50%); box-shadow: none; filter: none; animation: none;
+  background-image: var(--frame-atlas); background-size: var(--frame-size);
+  background-position: var(--frame-pos); background-repeat: no-repeat;
+}
+.pf[class*="pf-look-"] > .prof-ring { display: none; }
+.ava.pf[class*="pf-look-"] > img, .ava.pf[class*="pf-look-"] > div { border-radius: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reward-art img { transition: none; }
+}
+
+/* Положение прямоугольных рамок в атласах. Атласы — векторные (манга-стиль, tools/vector-art.py): сетка плиток 240×360 та же, маска блика — тот же файл. */
+.pf-look-island-rookie { --frame-atlas: url('/visuals/frames-islands-cards.svg'); --frame-size: 400% 200%; --frame-pos: 0% 0%; --frame-c: #7ccf6a; }
+.pf-look-island-beach { --frame-atlas: url('/visuals/frames-islands-cards.svg'); --frame-size: 400% 200%; --frame-pos: 33.3333% 0%; --frame-c: #3fc8c0; }
+.pf-look-island-neon { --frame-atlas: url('/visuals/frames-islands-cards.svg'); --frame-size: 400% 200%; --frame-pos: 66.6667% 0%; --frame-c: #ff4fd8; }
+.pf-look-island-sakura { --frame-atlas: url('/visuals/frames-islands-cards.svg'); --frame-size: 400% 200%; --frame-pos: 100% 0%; --frame-c: #ff9cc8; }
+.pf-look-island-ice { --frame-atlas: url('/visuals/frames-islands-cards.svg'); --frame-size: 400% 200%; --frame-pos: 0% 100%; --frame-c: #8fd3ff; }
+.pf-look-island-oasis { --frame-atlas: url('/visuals/frames-islands-cards.svg'); --frame-size: 400% 200%; --frame-pos: 33.3333% 100%; --frame-c: #f2b25c; }
+.pf-look-island-sky { --frame-atlas: url('/visuals/frames-islands-cards.svg'); --frame-size: 400% 200%; --frame-pos: 66.6667% 100%; --frame-c: #b7a6ff; }
+.pf-look-island-olympus { --frame-atlas: url('/visuals/frames-islands-cards.svg'); --frame-size: 400% 200%; --frame-pos: 100% 100%; --frame-c: #ffd27a; }
+.pf-look-verse-onepiece { --frame-atlas: url('/visuals/frames-verses-cards.svg'); --frame-size: 500% 200%; --frame-pos: 0% 0%; --frame-c: #e4573d; }
+.pf-look-verse-naruto { --frame-atlas: url('/visuals/frames-verses-cards.svg'); --frame-size: 500% 200%; --frame-pos: 25% 0%; --frame-c: #ff8a3d; }
+.pf-look-verse-bleach { --frame-atlas: url('/visuals/frames-verses-cards.svg'); --frame-size: 500% 200%; --frame-pos: 50% 0%; --frame-c: #e8eef7; }
+.pf-look-verse-jjk { --frame-atlas: url('/visuals/frames-verses-cards.svg'); --frame-size: 500% 200%; --frame-pos: 75% 0%; --frame-c: #8a5cff; }
+.pf-look-verse-kny { --frame-atlas: url('/visuals/frames-verses-cards.svg'); --frame-size: 500% 200%; --frame-pos: 100% 0%; --frame-c: #b98cff; }
+.pf-look-verse-aot { --frame-atlas: url('/visuals/frames-verses-cards.svg'); --frame-size: 500% 200%; --frame-pos: 0% 100%; --frame-c: #8f9a5a; }
+.pf-look-verse-csm { --frame-atlas: url('/visuals/frames-verses-cards.svg'); --frame-size: 500% 200%; --frame-pos: 25% 100%; --frame-c: #e0303e; }
+.pf-look-verse-sxf { --frame-atlas: url('/visuals/frames-verses-cards.svg'); --frame-size: 500% 200%; --frame-pos: 50% 100%; --frame-c: #4fb07a; }
+.pf-look-verse-opm { --frame-atlas: url('/visuals/frames-verses-cards.svg'); --frame-size: 500% 200%; --frame-pos: 75% 100%; --frame-c: #ffd23f; }
+.pf-look-verse-ft { --frame-atlas: url('/visuals/frames-verses-cards.svg'); --frame-size: 500% 200%; --frame-pos: 100% 100%; --frame-c: #ff5d7a; }
+/* «Геншин Импакт» (30.11.2026): места в векторном атласе нет — картинка рамки только своя (FRAMES-ART в skin.css), здесь цвет кольца */
+.pf-look-verse-genshin { --frame-c: #7fd6ff; }
+.pf-look-champion-crown { --frame-atlas: url('/visuals/frames-champions-cards.svg'); --frame-size: 300% 100%; --frame-pos: 0% 0%; --frame-c: #ffd27a; }
+.pf-look-champion-star { --frame-atlas: url('/visuals/frames-champions-cards.svg'); --frame-size: 300% 100%; --frame-pos: 50% 0%; --frame-c: #c98bff; }
+.pf-look-champion-laurel { --frame-atlas: url('/visuals/frames-champions-cards.svg'); --frame-size: 300% 100%; --frame-pos: 100% 0%; --frame-c: #e9b44c; }
+
+/* Ночная лавка: иллюстрация над настоящими товарами и ценниками. */
+.shop-illustration { position: relative; margin: -14px -14px 10px; overflow: hidden; border-radius: 20px 20px 10px 10px; }
+.shop-illustration img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.shop-illustration h2 {
+  position: absolute; top: 10%; left: 10%; right: 10%; margin: 0; text-align: center;
+  font-size: clamp(18px, 5.5vw, 28px); color: #ffe8bc; text-shadow: 0 2px 4px #130d1a;
+}
+.sv:has(.shop-illustration) .sv-awning { display: none; }
+.sv:has(.shop-illustration) { background: linear-gradient(160deg, #2e2139ee, #1e1428f5); }
+
+/* Иллюстрации результата оставляют награды и управление живыми элементами. */
+.result-art { position: relative; isolation: isolate; min-height: 155px; height: clamp(155px, 44vw, 220px); margin: -2px -2px 12px; overflow: hidden; border-radius: 18px; text-align: left; }
+.result-art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.result-art::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #1b102bc9, #1b102b33 55%, transparent); }
+.result-art-copy { position: relative; width: 56%; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 16px 12px; }
+.result-art .big { margin: 0 0 7px; font-size: clamp(26px, 7vw, 38px); line-height: 1.05; }
+.result-art .big.win { color: #ffe3a5; }
+.result-art .big.loss { color: #edd8ff; }
+.result-art .rs-reason { margin: 0; color: #ebdcf0; font-size: 11px; line-height: 1.4; }
+/* сакура над шапкой поражения (petalFall в fx.js): над картинкой и роликом и над тёмной полосой под надписью, под самой надписью */
+.res-petals { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.res-petal { position: absolute; left: 0; top: 0; will-change: transform; }
+.se-share { min-width: 200px; position: relative; }
+.se-wrap { overflow-y: auto; }
+
+/* Перед боем: иллюстрированный подиум. Раскладка симметричная — «vs» строго в центре,
+   игроки зеркально: на узком экране сверху и снизу, на широком — слева и справа.
+   Карта + имя под ней; влетают навстречу, медальон бьёт в центр, прожекторы качаются. */
+.vs-illustrated { isolation: isolate; background: #1c1126; pointer-events: auto; }
+.vs-scene { position: absolute; inset: 0; z-index: -3; overflow: hidden; }
+.vs-scene img { width: 100%; height: 100%; object-fit: cover; animation: vsStage 2s ease-out both; }
+.vs-illustrated::before { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(70% 55% at 50% 50%, transparent, #170c2588 80%), linear-gradient(180deg, #170c2566, #170c251c 45%, #170c2566); }
+.vs-kicker { position: absolute; top: max(22px, env(safe-area-inset-top)); left: 20px; right: 20px; text-align: center; color: #fce3ff; font: 800 14px var(--display); letter-spacing: .04em; animation: vsKicker .6s var(--out) backwards .1s; }
+@keyframes vsKicker { from { opacity: 0; transform: translateY(-12px); letter-spacing: .3em; } }
+/* прожекторы из верхних углов качаются навстречу друг другу */
+.vs-beam { position: absolute; top: -10%; width: 38vmax; height: 120vmax; z-index: -1; pointer-events: none; opacity: .38; transform-origin: 50% 0;
+  background: linear-gradient(180deg, #f7d6ffaa, #ec8fff33 45%, transparent 80%);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent); mask: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent); }
+.vs-beam.l { left: -12vmax; animation: vsBeamL 2.2s ease-in-out both; }
+.vs-beam.r { right: -12vmax; animation: vsBeamR 2.2s ease-in-out both; }
+@keyframes vsBeamL { 0% { transform: rotate(-38deg); opacity: 0; } 30% { opacity: .38; } 100% { transform: rotate(-14deg); } }
+@keyframes vsBeamR { 0% { transform: rotate(38deg); opacity: 0; } 30% { opacity: .38; } 100% { transform: rotate(14deg); } }
+.vs-petals { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.vs-petals i { position: absolute; top: -16px; width: 11px; height: 8px; border-radius: 70% 0 70% 0; background: linear-gradient(135deg, #f7d0ff, #ec8fff); opacity: .75; animation: vsPetal 2.6s linear both; }
+.vs-petals i:nth-child(1) { left: 8%; animation-delay: .1s; } .vs-petals i:nth-child(2) { left: 22%; animation-delay: .5s; } .vs-petals i:nth-child(3) { left: 37%; animation-delay: .2s; }
+.vs-petals i:nth-child(4) { left: 54%; animation-delay: .65s; } .vs-petals i:nth-child(5) { left: 68%; animation-delay: .3s; } .vs-petals i:nth-child(6) { left: 82%; animation-delay: .8s; }
+.vs-petals i:nth-child(7) { left: 93%; animation-delay: .15s; } .vs-petals i:nth-child(8) { left: 47%; animation-delay: 1s; }
+@keyframes vsPetal { to { transform: translate(-50px, 105vh) rotate(480deg); } }
+
+/* раскладка */
+.vs-duel { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; align-items: center; padding: 64px 20px 40px; }
+.vs-illustrated .vs-half { position: relative; inset: auto; top: auto; bottom: auto; left: auto; right: auto; height: auto; width: auto; padding: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; clip-path: none; background: none; text-align: center; overflow: visible; white-space: normal; z-index: 2;
+  font: 800 clamp(18px, 5vw, 26px)/1.15 var(--display); }
+.vs-illustrated .vs-a { align-self: end; animation: vsInTop .65s cubic-bezier(.2, 1.25, .4, 1) backwards .05s; }
+.vs-illustrated .vs-b { align-self: start; flex-direction: column; animation: vsInBottom .65s cubic-bezier(.2, 1.25, .4, 1) backwards .12s; }
+@keyframes vsInTop { from { opacity: 0; transform: translate(-30vw, -45vh) rotate(-16deg) scale(.8); } }
+@keyframes vsInBottom { from { opacity: 0; transform: translate(30vw, 45vh) rotate(16deg) scale(.8); } }
+.vs-illustrated .vs-card { width: clamp(84px, 17vh, 124px); transform: none; }
+.vs-illustrated .vs-a .vs-card { filter: drop-shadow(0 0 16px #e75fff88); animation: vsCardA 2.4s ease-in-out infinite .8s; }
+.vs-illustrated .vs-b .vs-card { filter: drop-shadow(0 0 16px #6aa8ff88); animation: vsCardB 2.4s ease-in-out infinite .8s; }
+@keyframes vsCardA { 50% { transform: translateY(-5px) rotate(-2deg); } }
+@keyframes vsCardB { 50% { transform: translateY(-5px) rotate(2deg); } }
+.vs-illustrated .vs-card .media img { animation: none; }
+.vs-player { min-width: 120px; max-width: 80vw; padding: 9px 16px; border: 1px solid #e4bfee45; border-radius: 16px; background: #22142ed9; box-shadow: 0 8px 22px #10091e44; animation: vsName .45s cubic-bezier(.2, 1.4, .4, 1) backwards .55s; }
+.vs-b .vs-player { border-color: #9cc4ff45; }
+@keyframes vsName { from { opacity: 0; transform: scale(.6) translateY(8px); } }
+.vs-player small { display: block; margin-bottom: 4px; color: #ceb8d9; font: 600 11px var(--body); }
+.vs-player span { display: block; color: #fcf0ff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* медальон: влетает с удара, по нему пробегает блик, дальше «дышит» */
+.vs-illustrated .vs-mid { position: relative; left: auto; right: auto; top: auto; margin: 0; z-index: 3; width: clamp(140px, 34vw, 190px); aspect-ratio: 4 / 3; line-height: 1;
+  transform: none; animation: vsSlam .5s cubic-bezier(.3, 1.5, .5, 1) both .4s, vsBreath 2s ease-in-out infinite 1s; }
+@keyframes vsSlam { 0% { opacity: 0; transform: scale(2.8) rotate(-14deg); } 60% { opacity: 1; transform: scale(.88) rotate(3deg); } 100% { transform: none; } }
+@keyframes vsBreath { 50% { transform: scale(1.05); } }
+.vs-mid > img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 16px #000a); }
+.vs-mid::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, #ffffffb0 48%, transparent 60%) no-repeat; background-size: 250% 100%; background-position: 150% 0;
+  -webkit-mask: url('/visuals/versus-medallion.webp') center / contain no-repeat; mask: url('/visuals/versus-medallion.webp') center / contain no-repeat;
+  animation: vsShine .9s ease-in-out both .85s; }
+@keyframes vsShine { to { background-position: -60% 0; } }
+/* надпись — по центру круга медальона: круг на ~2% выше середины картинки, а буквы этого шрифта сидят ниже середины
+   строки, поэтому снизу отступ в em (растёт вместе с буквами) */
+.vs-mid > b { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 7px .36em 0; color: #fff3dc; font: italic 900 clamp(34px, 8.5vw, 48px)/1 var(--display); text-shadow: -2px 0 #df2eff, 2px 0 #ff3fd9, 0 2px 8px #160a22; }
+/* удар: кольцо, вспышка и встряска сцены */
+.vs-ring { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; z-index: 2; pointer-events: none; box-shadow: 0 0 0 3px #f7d0ff, 0 0 30px #ec8fff; opacity: 0; animation: vsRing .7s var(--out) both .62s; }
+@keyframes vsRing { 0% { opacity: .95; transform: scale(.3); } 100% { opacity: 0; transform: scale(4.5); } }
+.vs-flash { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, #fdf6ff, #ec8fff88 22%, transparent 55%); animation: vsFlash .55s ease-out both .6s; }
+@keyframes vsFlash { 15% { opacity: .85; } 100% { opacity: 0; } }
+.vs-illustrated .vs-duel { animation: vsShake .35s ease-out .62s; }
+@keyframes vsShake { 20% { transform: translate(-5px, 3px); } 40% { transform: translate(5px, -3px); } 60% { transform: translate(-3px, 2px); } 80% { transform: translate(2px, -1px); } }
+/* уход: игроки разлетаются, медальон растворяется с приближением */
+.vs-illustrated.out .vs-a { animation: vsOutTop .45s ease-in forwards; }
+.vs-illustrated.out .vs-b { animation: vsOutBottom .45s ease-in forwards; }
+.vs-illustrated.out .vs-mid { animation: vsOutMid .45s ease-in forwards; }
+@keyframes vsOutTop { to { opacity: 0; transform: translate(-20vw, -30vh) rotate(-10deg); } }
+@keyframes vsOutBottom { to { opacity: 0; transform: translate(20vw, 30vh) rotate(10deg); } }
+@keyframes vsOutMid { to { opacity: 0; transform: scale(1.8); } }
+/* широкий экран: слева и справа, «vs» между */
+@media (min-aspect-ratio: 1/1) {
+  .vs-duel { grid-template-rows: none; grid-template-columns: 1fr auto 1fr; column-gap: clamp(20px, 6vw, 90px); padding: 60px 30px; }
+  .vs-illustrated .vs-a { align-self: center; justify-self: end; animation-name: vsInLeft; }
+  .vs-illustrated .vs-b { align-self: center; justify-self: start; animation-name: vsInRight; }
+  .vs-illustrated .vs-card { width: clamp(100px, 24vh, 170px); }
+  @keyframes vsInLeft { from { opacity: 0; transform: translateX(-50vw) rotate(-14deg) scale(.85); } }
+  @keyframes vsInRight { from { opacity: 0; transform: translateX(50vw) rotate(14deg) scale(.85); } }
+  .vs-illustrated.out .vs-a { animation-name: vsOutLeft; }
+  .vs-illustrated.out .vs-b { animation-name: vsOutRight; }
+  @keyframes vsOutLeft { to { opacity: 0; transform: translateX(-40vw) rotate(-8deg); } }
+  @keyframes vsOutRight { to { opacity: 0; transform: translateX(40vw) rotate(8deg); } }
+}
+@keyframes vsStage { from { transform: scale(1.08); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+.lite .vs-scene img, .lite .vs-petals, .lite .vs-beam, .lite .vs-illustrated .vs-card, .lite .vs-illustrated .vs-mid { animation-iteration-count: 1; }
+.lite .vs-petals { display: none; }
+.lite .vs-player { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .vs-scene img, .vs-illustrated .vs-mid, .vs-illustrated .vs-half, .vs-beam, .vs-petals, .vs-ring, .vs-flash { animation: none; } }
+
+/* Ночная лавка: фонари мерцают, луна светится, падают лепестки, картинка медленно дышит. */
+.shop-illustration img { animation: shopDrift 16s ease-in-out infinite alternate; transform-origin: 50% 60%; }
+@keyframes shopDrift { to { transform: scale(1.06) translate(-1%, -1%); } }
+.shop-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.shop-glow { position: absolute; width: 22%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); mix-blend-mode: screen;
+  background: radial-gradient(circle, #ffd0b8cc, #ff7a8a55 30%, transparent 65%); animation: lanternFlicker 3.2s ease-in-out infinite; }
+.shop-glow.l { left: 12.6%; top: 28.9%; } /* бумажный фонарь на shop-lavka.webp */
+.shop-glow.r { display: none; } /* справа на shop-lavka.webp фонаря нет — полка с растением */
+.shop-glow.moon { left: 96.7%; top: 14.4%; width: 18%; background: radial-gradient(circle, #f3d9ffaa, #c9a4ff33 35%, transparent 65%); animation: moonGlow 5s ease-in-out infinite; }
+.shop-glow.win { left: 50%; top: 42%; width: 40%; background: radial-gradient(circle, #f7d0ff55, transparent 60%); animation: moonGlow 6s ease-in-out infinite -2s; }
+@keyframes lanternFlicker { 0%, 100% { opacity: .85; transform: translate(-50%, -50%) scale(1); } 20% { opacity: .6; } 35% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } 55% { opacity: .75; } 70% { opacity: .95; transform: translate(-50%, -50%) scale(1.02); } }
+@keyframes moonGlow { 50% { opacity: .55; transform: translate(-50%, -50%) scale(1.12); } }
+.shop-fx > b { position: absolute; top: -10px; width: 9px; height: 6px; border-radius: 70% 0 70% 0; background: linear-gradient(135deg, #fae3ff, #ed9fff); opacity: .8; animation: shopPetal 8s linear infinite; }
+.shop-fx > b:nth-of-type(1) { left: 8%; animation-delay: -1s; } .shop-fx > b:nth-of-type(2) { left: 24%; animation-delay: -4.5s; animation-duration: 10s; }
+.shop-fx > b:nth-of-type(3) { left: 41%; animation-delay: -2.5s; } .shop-fx > b:nth-of-type(4) { left: 63%; animation-delay: -6s; animation-duration: 9s; }
+.shop-fx > b:nth-of-type(5) { left: 79%; animation-delay: -3.5s; } .shop-fx > b:nth-of-type(6) { left: 92%; animation-delay: -7s; animation-duration: 11s; }
+@keyframes shopPetal { to { transform: translate(-40px, 260px) rotate(420deg); opacity: 0; } }
+.shop-fx > s { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff3cf; box-shadow: 0 0 6px #ffd27a; opacity: 0; animation: shopFly 4s ease-in-out infinite; text-decoration: none; }
+.shop-fx > s:nth-of-type(1) { left: 18%; top: 70%; } .shop-fx > s:nth-of-type(2) { left: 33%; top: 58%; animation-delay: -1.4s; }
+.shop-fx > s:nth-of-type(3) { left: 71%; top: 64%; animation-delay: -2.2s; } .shop-fx > s:nth-of-type(4) { left: 84%; top: 52%; animation-delay: -3s; }
+@keyframes shopFly { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -40px); } }
+.shop-illustration h2 { animation: shopSign .7s cubic-bezier(.2, 1.3, .4, 1) backwards .15s; }
+@keyframes shopSign { from { opacity: 0; transform: translateY(-14px) scale(.9); } }
+.lite .shop-illustration img, .lite .shop-glow, .lite .shop-fx > s { animation: none; }
+.lite .shop-fx > b { display: none; }
+
+/* Маскот-проводница: в подсказках и наградах дышит и кивает, у сундука подпрыгивает от радости. */
+.coach-mascot img, .coach-mascot .m-talk, .reward-emblem .mascot-face {
+  transform-origin: 50% 85%;
+  animation: mBreath 3.7s cubic-bezier(.45, 0, .4, 1) infinite, mDrift 6.3s cubic-bezier(.45, 0, .55, 1) infinite -2s, mNod 9.1s ease-out infinite 2.4s;
+}
+#coach .bubble.fresh .coach-mascot { animation: mascotHop .6s cubic-bezier(.2, 1.5, .4, 1) backwards; }
+/* Проводница говорит (tutorial.js, talkTo; 10.11.2026): слой .m-talk стоит ровно на картинке (то же место, что у
+   #coach .coach-mascot img, и те же «дыхание», дрейф и кивок — правило выше; рот не отъезжает от лица), в нём окно на
+   месте рта, в окне — лента кадров рта. Лента едет ступеньками: transform со steps() делает видеочип, страница кадры
+   не перерисовывает. Отрицательная задержка (style) — продолжить с того же места после перерисовки облачка. */
+#coach .coach-mascot .m-talk { position: absolute; left: 50%; bottom: -4px; width: 100%; aspect-ratio: 512 / 468; transform: translateX(-50%); opacity: 0; pointer-events: none; }
+#coach .coach-mascot .m-talk.on { opacity: 1; }
+#coach .m-win { position: absolute; overflow: hidden; }
+#coach .m-strip { position: absolute; left: 0; top: 0; height: 100%; width: calc(var(--n) * 100%); background: 0 0 / 100% 100% no-repeat; }
+#coach .m-talk.on .m-strip { animation: mTalk var(--d) steps(var(--n)) 1; }
+@keyframes mTalk { to { transform: translateX(-100%); } }
+/* Проводница «живёт»: дыхание (плечи чуть поднимаются), медленный дрейф головы и редкий кивок с затуханием.
+   У каждого движения свой период, они не совпадают — поэтому нет повторяющегося качания маятником.
+   Движения — отдельными свойствами translate / rotate / scale, transform занят центровкой. */
+@keyframes mBreath { 0%, 100% { scale: 1 1; } 42% { scale: 1.01 1.022; } 55% { scale: 1.01 1.02; } }
+@keyframes mDrift { 0%, 100% { translate: 0 0; } 28% { translate: -.6px -1px; } 61% { translate: .8px -.4px; } 83% { translate: .2px .3px; } }
+@keyframes mNod { 0%, 78%, 100% { rotate: 0deg; } 82% { rotate: -3deg; } 86.5% { rotate: 1.2deg; } 90.5% { rotate: -.5deg; } 94% { rotate: .15deg; } }
+.ch-guide { opacity: 0; transform-origin: 50% 100%; }
+.ch-wrap.open .ch-guide { animation: guidePop .6s cubic-bezier(.2, 1.5, .4, 1) both .5s, guideHop 2.4s linear infinite 1.1s; }
+@keyframes guidePop { from { opacity: 0; transform: translateY(30px) scale(.5); } to { opacity: 1; transform: none; } }
+/* радостный прыжок: присела, оттолкнулась, вытянулась в воздухе, приземлилась с пружинкой — и отдых до следующего */
+@keyframes guideHop {
+  0% { translate: 0 0; rotate: 0deg; scale: 1 1; animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
+  9% { translate: 0 1px; rotate: -1deg; scale: 1.05 .93; animation-timing-function: cubic-bezier(.2, .6, .35, 1); }
+  21% { translate: 0 -11px; rotate: 2deg; scale: .97 1.04; animation-timing-function: cubic-bezier(.55, 0, .8, .4); }
+  32% { translate: 0 1px; rotate: -1deg; scale: 1.05 .94; animation-timing-function: cubic-bezier(.3, .6, .4, 1); }
+  40% { translate: 0 -2px; rotate: .5deg; scale: .99 1.01; }
+  47%, 100% { translate: 0 0; rotate: 0deg; scale: 1 1; }
+}
+.lite .coach-mascot img, .lite .coach-mascot .m-talk, .lite .reward-emblem .mascot-face { animation-iteration-count: 1; }
+.lite .ch-wrap.open .ch-guide { animation: guidePop .6s both .5s; }
+@media (prefers-reduced-motion: reduce) { .coach-mascot img, .reward-emblem .mascot-face, .shop-illustration img, .shop-glow, .shop-fx > * { animation: none; } .ch-guide { opacity: 1; } }
+
+/* =====================================================================
+   Рамки-иллюстрации: карта целиком в окне рамки (завитки не закрывают силу, имя
+   и редкость) + у каждой рамки своя анимация: блик по самой рамке (маска — тот же
+   атлас), цвет и ритм по стилю.
+   ===================================================================== */
+/* рамка ложится ровно по краю карты: слой рамки (::after) и блик (::before) — 124% × 124% карты строго по центру
+   (плитка атласа 2:3, как карта, — без растяжения), лента в атласе нарисована точно по краю карты в этой сетке
+   (tools/vector-art.py). Было 112×108% и 150×140% со сдвигом вниз — рамка ехала и растягивалась. Поля — под выступ рамки */
+.prof-ava.pf[class*="pf-look-"]:not(.fr-prev) { margin: 34px 21px; }
+.fr-prev.prof-ava.pf[class*="pf-look-"] { margin: 18px 16px; }
+.pf[class*="pf-look-"]::before {
+  content: ''; position: absolute; pointer-events: none; z-index: 5;
+  width: 124%; height: 124%; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  background: linear-gradient(105deg, transparent 38%, var(--fx-c, #fff) 50%, transparent 62%) no-repeat;
+  background-size: 300% 100%; background-position: 150% 0; mix-blend-mode: screen; opacity: .85;
+  -webkit-mask: var(--frame-atlas) var(--frame-pos) / var(--frame-size) no-repeat; mask: var(--frame-atlas) var(--frame-pos) / var(--frame-size) no-repeat;
+  animation: var(--fx-anim, frameSweep) var(--fx-spd, 4s) ease-in-out infinite var(--fx-delay, 0s);
+}
+/* квадратные аватарки (шапка, списки) — не плитка рамки (она под карту 2:3), а кольцо цвета той же рамки (--frame-c) с контуром тушью */
+.ava.pf[class*="pf-look-"]::after { background: none; width: auto; height: auto; inset: -3px; transform: none; border-radius: 11px;
+  box-shadow: 0 0 0 2.5px var(--frame-c, #c98bff), 0 0 0 4.5px #120821; }
+.ava.pf[class*="pf-look-"]::before { display: none; }
+@keyframes frameSweep { 0%, 55% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
+/* мерцание неона и пламени */
+@keyframes frameFlicker { 0%, 100% { background-position: 50% 0; opacity: .25; } 8% { opacity: .9; } 12% { opacity: .3; } 18% { opacity: .95; } 40% { opacity: .5; } 62% { opacity: .9; } 66% { opacity: .35; } }
+/* искры инея и звёзд: точки света вспыхивают по рамке */
+@keyframes frameTwinkle { 0%, 100% { opacity: .15; background-position: 0 0; } 50% { opacity: .95; background-position: 10px 6px; } }
+/* тёплое дыхание золота */
+@keyframes frameWarm { 0%, 100% { opacity: .2; background-position: 150% 0; } 50% { opacity: .9; } 70% { background-position: -50% 0; } }
+.pf-look-island-rookie { --fx-c: #fbf4ff; --fx-spd: 5s; }
+.pf-look-island-beach { --fx-c: #ffa6ed; --fx-spd: 4.2s; }
+.pf-look-island-neon { --fx-c: #d66bff; --fx-anim: frameFlicker; --fx-spd: 2.6s; }
+.pf-look-island-sakura { --fx-c: #f5c2ff; --fx-spd: 4.6s; }
+.pf-look-island-ice, .pf-look-island-sky, .pf-look-verse-bleach { --fx-anim: frameTwinkle; --fx-spd: 2.2s; }
+.pf-look-island-ice::before, .pf-look-island-sky::before, .pf-look-verse-bleach::before {
+  background: radial-gradient(circle, #fff 0 1.5px, transparent 2.5px) 0 0 / 14px 14px, radial-gradient(circle, #ffdff9 0 1px, transparent 2px) 7px 7px / 14px 14px; }
+.pf-look-island-oasis, .pf-look-island-olympus, .pf-look-verse-opm, .pf-look-champion-crown, .pf-look-champion-star, .pf-look-champion-laurel { --fx-c: #ffe9a6; --fx-anim: frameWarm; --fx-spd: 3.4s; }
+.pf-look-champion-star { --fx-c: #f3d0ff; }
+.pf-look-champion-laurel { --fx-c: #e4ffb8; }
+.pf-look-verse-onepiece { --fx-c: #ffd9a0; --fx-spd: 4s; }
+.pf-look-verse-naruto { --fx-c: #ffc27a; --fx-spd: 3.2s; }
+.pf-look-verse-jjk { --fx-c: #d7b5ff; --fx-spd: 3.8s; }
+.pf-look-verse-kny { --fx-c: #e7c4ff; --fx-spd: 4.4s; }
+.pf-look-verse-aot { --fx-c: #ffd6a8; --fx-spd: 5s; }
+.pf-look-verse-csm, .pf-look-verse-ft { --fx-c: #ff8a7a; --fx-anim: frameFlicker; --fx-spd: 3s; }
+.pf-look-verse-genshin { --fx-c: #c8f2ff; --fx-spd: 3.6s; }
+.pf-look-verse-sxf { --fx-c: #b4ffd9; --fx-spd: 4s; }
+.lite .pf[class*="pf-look-"]::before { animation: none; opacity: 0; }
+
+/* =====================================================================
+   Здоровье в бою: розовая капсула с золотистой каймой и делениями по четвертям.
+   Цвет: розовый — здорова, янтарный — половина, малиновый — на исходе.
+   Анимации только на событие (в покое ничего не движется — нагрев телефона):
+   попадание — встряска, вспышка края, потерянная часть стекает светлым шлейфом;
+   лечение — полоска дорастает, прибавка вспыхивает мятным бликом.
+   ===================================================================== */
+.hp { height: 8px; border-radius: 99px; overflow: hidden; background: linear-gradient(180deg, #0f0a14, #241a2c); box-shadow: inset 0 1px 2px #000c, 0 0 0 1px #ffd27a38, 0 1px 3px #0006; }
+.hp::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #0f091480 calc(25% - 1px) 25%), linear-gradient(180deg, #ffffff40, transparent 45%); }
+.hp-in { position: absolute; inset: 0; border-radius: inherit; }
+.hp i { position: absolute; left: 0; top: 0; bottom: 0; z-index: 1; border-radius: inherit; transition: width .35s cubic-bezier(.3, .7, .3, 1);
+  background: linear-gradient(90deg, #c740e2, #e86fff 55%, #f2b3ff); box-shadow: inset 0 -2px 0 #00000026; }
+.hp i.mid { background: linear-gradient(90deg, #d9782a, #f5a84a 55%, #ffd88a); }
+.hp i.low { background: linear-gradient(90deg, #a010a8, #df30e0 55%, #ff6b74); }
+/* яркий край полоски — вспыхивает при попадании */
+.hp i::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 7px; border-radius: inherit; background: linear-gradient(90deg, transparent, #fff); opacity: 0; }
+.hp-in.hit i::after { animation: hpEdge .5s ease-out; }
+@keyframes hpEdge { 15% { opacity: 1; } 100% { opacity: 0; } }
+.hp-in.hit { animation: hpShake .32s ease-out; }
+@keyframes hpShake { 20% { transform: translateX(-2px); } 45% { transform: translateX(2px); } 70% { transform: translateX(-1px); } }
+.hp-in.hit.is-low { animation: hpShake .32s ease-out, hpLowPulse .9s ease-in-out .3s 2; }
+@keyframes hpLowPulse { 50% { opacity: .55; } }
+.hp i.move { animation: hpMove .3s cubic-bezier(.3, .7, .3, 1) backwards; }
+/* потерянная часть стекает светлым шлейфом */
+.hp-ghost { position: absolute; left: 0; top: 0; bottom: 0; height: auto; z-index: 0; border-radius: inherit; background: linear-gradient(90deg, #f7d0ff, #fdf3ff) !important; opacity: .9; animation: hpDrain .8s .22s cubic-bezier(.5, 0, .3, 1) both !important; }
+@keyframes hpDrain { 0% { width: var(--from); opacity: .95; } 30% { width: var(--from); opacity: .95; } 100% { opacity: .5; } }
+/* лечение: прибавка вспыхивает мятным бликом и гаснет */
+.hp-heal { position: absolute; top: 0; bottom: 0; z-index: 2; border-radius: inherit; background: linear-gradient(90deg, #b6f5da, #fff); box-shadow: 0 0 6px #9ff0cf; opacity: 0; animation: hpHeal .9s ease-out .1s; }
+@keyframes hpHeal { 20% { opacity: .95; } 100% { opacity: 0; } }
+.hp-in.heal i { animation: hpMove .45s cubic-bezier(.2, 1.2, .4, 1) backwards; }
+/* щит — стеклянная штриховка поверх края */
+.hp s { position: absolute; top: 0; right: 0; bottom: 0; z-index: 3; border-radius: inherit; text-decoration: none;
+  background: repeating-linear-gradient(-45deg, #9fd8ffcc 0 3px, #5cb6ff88 3px 6px); box-shadow: inset 0 0 0 1px #ffd6f799; }
+
+/* =====================================================================
+   Лавка UWU: одна цельная картинка витрины (shop-lavka.webp, 1024×1536) — вывеска, окно, две полки по три места, у каждого
+   свой предмет; товары стоят прямо на предметах, позиции — в % от картинки (центры мест 19 / 50 / 81 %, низ карт 53,5 % и 80 %).
+   С 15.11.2026 картинка новая (Nano Banana Pro, в рисовке островов: деревянная лавка у моря на закате, полосатый навес,
+   бумажные фонари; tools/prompts/verse-kit.md) — места вывески и предметов те же, свечения фонарей переставлены под неё.
+   Картинка идёт во всю ширину экрана: лавка на ней должна доходить до обоих краёв (у левого края генератор оставил щель
+   с морем — закрыта доской стойки, ?v=4).
+   ===================================================================== */
+.panel.sv.uwu-shop { padding-top: 0; overflow: hidden; background: linear-gradient(180deg, #261a2f, #191322 80%); }
+.sv-scene { position: relative; margin: 0 -14px; aspect-ratio: 1024 / 1536; overflow: hidden;
+  background: url('/visuals/shop-lavka.webp?v=4') 50% 0 / 100% auto no-repeat; }
+.sv-scene::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 70%, #191322aa); }
+.sv-sign { position: absolute; left: 12%; right: 12%; top: 11.2%; margin: 0; text-align: center; z-index: 2;
+  font: 400 clamp(24px, 8vw, 36px)/1 var(--sign); color: #ffe8bc; text-shadow: 0 2px 4px #130d1a, 0 0 14px #ffcf8a66; animation: shopSign .7s cubic-bezier(.2, 1.3, .4, 1) backwards .1s; }
+.sv-clock { position: absolute; left: 50%; top: 20.6%; transform: translateX(-50%); z-index: 2; display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px;
+  font: 600 10.5px var(--mono); color: #ffe3c4; background: #1e122acc; box-shadow: inset 0 0 0 1px #ffd27a55; white-space: nowrap; }
+.sv-clock svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.sv-scene .sv-item { position: absolute; width: 20%; z-index: 3; }
+.sv-scene .sv-item::before { content: none; }
+.sv-scene .sv-item.r0 { top: 33.5%; } .sv-scene .sv-item.r1 { top: 60%; z-index: 4; }
+.sv-scene .sv-item.p0 { left: 9.1%; } .sv-scene .sv-item.p1 { left: 40.1%; } .sv-scene .sv-item.p2 { left: 71%; }
+.pc-loot .card { font-size: 8px; }
+.sv-scene .sv-card .card { font-size: 9.5px; box-shadow: 0 6px 10px #000a; }
+.sv-scene .sv-spot { width: 170%; top: 60%; opacity: .55; }
+/* мягкая тень и свет там, где карта стоит на подушке */
+.sv-scene .sv-item::after { content: ''; position: absolute; left: 6%; right: 6%; top: calc(100% - 4px); height: 10px; border-radius: 50%; background: radial-gradient(#00000088, transparent 70%); z-index: -1; }
+.sv-scene .sv-tag { position: absolute; left: 50%; top: 100%; margin-top: 4%; transform: translateX(-50%); min-width: 0; width: 112%; padding: 4px 4px 4px 10px; font-size: 12px; z-index: 4; }
+.sv-scene .sv-tag:active { transform: translateX(-50%) scale(.93) rotate(-2deg); }
+.sv-scene .sv-cnt { font-size: 10px; padding: 1px 6px; top: -8px; }
+.sv-scene .sv-sold { font-size: 10px; padding: 2px 6px; }
+.enter .sv-scene .sv-item { animation: svDrop .55s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: calc(var(--k) * 70ms + .2s); }
+.sv-scene .shop-glow.win { left: 50%; top: 37%; width: 50%; }
+.sv-scene .shop-glow.l { left: 24.8%; top: 30.5%; width: 26%; background: radial-gradient(circle, #ffd9a066, transparent 62%); }
+.sv-scene .shop-glow.r { display: block; left: 74.7%; top: 30.5%; width: 26%; background: radial-gradient(circle, #ffd9a066, transparent 62%); animation-delay: -1.3s; }
+/* Фонарики витрины мерцают вразнобой (15.11.2026, хозяин игры: «подсветку на фонариках в лавке, чтоб хаотично мигали»).
+   У каждого из 14 бумажных фонарей на shop-lavka.webp — своё пятно тёплого света (<u> в .shop-fx): по пять на гирляндах
+   слева и справа от вывески, по два внутри лавки. Мерцание — три неровных рисунка (shopLampA/B/C: свет держится, коротко
+   проседает, вспыхивает), у каждого фонаря свой рисунок, своя длина круга (2,3–4,9 с) и свой сдвиг, поэтому вместе они
+   не совпадают и не повторяются на глаз. Меняется только прозрачность маленького элемента (15% ширины сцены) — это
+   работа видеочипа; без наложения и фильтров. Два больших пятна света у внутренних фонарей (.shop-glow.l/.r) мерцают
+   по тем же рисункам, медленнее. В лёгком режиме и при «меньше движения» свет стоит. Места — в % картинки: сменил
+   картинку лавки — переставь (--x / --y — центр бумаги фонаря). */
+.shop-fx > u { position: absolute; left: var(--x); top: var(--y); width: 15%; aspect-ratio: 1; margin: -7.5% 0 0 -7.5%; border-radius: 50%; text-decoration: none;
+  background: radial-gradient(circle, #fff1c259 0, #ffdc9a66 20%, #ffc0704d 38%, #ffab5429 55%, transparent 71%); animation: shopLampA 3.1s linear infinite; }
+.shop-fx > u:nth-of-type(1) { --x: 1.9%; --y: 13.6%; animation-delay: -.4s; }
+.shop-fx > u:nth-of-type(2) { --x: 9.1%; --y: 12.65%; animation-name: shopLampB; animation-duration: 2.7s; animation-delay: -1.9s; }
+.shop-fx > u:nth-of-type(3) { --x: 16.45%; --y: 10.55%; animation-name: shopLampC; animation-duration: 3.7s; animation-delay: -.8s; }
+.shop-fx > u:nth-of-type(4) { --x: 23.1%; --y: 7.1%; animation-duration: 4.3s; animation-delay: -2.6s; }
+.shop-fx > u:nth-of-type(5) { --x: 28.65%; --y: 3.5%; animation-name: shopLampB; animation-duration: 3.3s; animation-delay: -.2s; }
+.shop-fx > u:nth-of-type(6) { --x: 72.3%; --y: 3.5%; animation-name: shopLampC; animation-duration: 2.9s; animation-delay: -1.3s; }
+.shop-fx > u:nth-of-type(7) { --x: 78%; --y: 7.5%; animation-duration: 3.9s; animation-delay: -3.1s; }
+.shop-fx > u:nth-of-type(8) { --x: 84.95%; --y: 10.9%; animation-name: shopLampB; animation-duration: 4.7s; animation-delay: -.9s; }
+.shop-fx > u:nth-of-type(9) { --x: 92.3%; --y: 12.9%; animation-name: shopLampC; animation-duration: 3.5s; animation-delay: -2.2s; }
+.shop-fx > u:nth-of-type(10) { --x: 99%; --y: 14%; animation-duration: 2.5s; animation-delay: -1.6s; }
+.shop-fx > u:nth-of-type(11) { --x: 21.6%; --y: 29.8%; animation-name: shopLampB; animation-duration: 4.1s; animation-delay: -3.4s; }
+.shop-fx > u:nth-of-type(12) { --x: 27.9%; --y: 31.8%; animation-name: shopLampC; animation-duration: 4.9s; animation-delay: -1.1s; }
+.shop-fx > u:nth-of-type(13) { --x: 72.1%; --y: 31.7%; animation-duration: 3.4s; animation-delay: -2.9s; }
+.shop-fx > u:nth-of-type(14) { --x: 78.3%; --y: 29.7%; animation-name: shopLampB; animation-duration: 2.3s; animation-delay: -.6s; }
+@keyframes shopLampA { 0%, 100% { opacity: .9; } 6% { opacity: .45; } 10% { opacity: .95; } 22% { opacity: .7; } 27% { opacity: 1; } 31% { opacity: .25; } 36% { opacity: .85; } 49% { opacity: .6; } 56% { opacity: .95; } 61% { opacity: .4; } 66% { opacity: .9; } 79% { opacity: .18; } 84% { opacity: .8; } 92% { opacity: 1; } }
+@keyframes shopLampB { 0%, 100% { opacity: .6; } 5% { opacity: 1; } 15% { opacity: .4; } 19% { opacity: .88; } 33% { opacity: .97; } 37% { opacity: .2; } 42% { opacity: .8; } 54% { opacity: .5; } 61% { opacity: .95; } 73% { opacity: 1; } 77% { opacity: .3; } 82% { opacity: .86; } 91% { opacity: .55; } }
+@keyframes shopLampC { 0%, 100% { opacity: 1; } 8% { opacity: .55; } 13% { opacity: .92; } 18% { opacity: .15; } 23% { opacity: .82; } 39% { opacity: .97; } 46% { opacity: .42; } 51% { opacity: .9; } 65% { opacity: .65; } 70% { opacity: 1; } 74% { opacity: .32; } 79% { opacity: .93; } 90% { opacity: .22; } 94% { opacity: .8; } }
+.sv-scene .shop-glow.l { animation: shopLampB 5.3s linear infinite -1.1s; }
+.sv-scene .shop-glow.r { animation: shopLampC 6.1s linear infinite -3.4s; }
+.lite .shop-fx > u { animation: none; opacity: .8; }
+.lite .sv-scene .shop-glow:is(.l, .r) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .shop-fx > u { animation: none; opacity: .8; } .sv-scene .shop-glow:is(.l, .r) { animation: none; } }
+.uwu-shop .sv-refresh { margin-top: 12px; }
+/* недельный слот — шкатулка с Mythic */
+.wk-panel { position: relative; overflow: hidden; background: radial-gradient(90% 80% at 20% 30%, #f74fff26, transparent 60%), linear-gradient(160deg, #261a30, #191322); box-shadow: inset 0 0 0 1px #f74fff40; }
+.wk-panel .weekly-card { filter: drop-shadow(0 0 14px #f74fff77); animation: wkFloat 3.2s ease-in-out infinite; }
+@keyframes wkFloat { 50% { transform: translateY(-5px) rotate(-1.5deg); } }
+.wk-panel h3 small { color: #fa9fff; }
+.stars-panel .pack-row { padding: 10px 6px; margin: 0 -6px; border-radius: 12px; }
+.stars-panel .pack-row .star-price { box-shadow: 0 4px 12px #ffc76033; }
+.lite .wk-panel .weekly-card { animation: none; }
+
+/* =====================================================================
+   Команда: состав на пьедесталах сцены (3 на подиуме, 2 в запасе).
+   17.11.2026 (хозяин игры: «давай сделаем фон стенда новый красивый в нашей стилистике в нано банане»; второй разбор
+   «Команды», п. 4–6): сцена — театр заставки «vs» (Nano Banana Pro, образцы — versus-stage-tall и схема пяти пьедесталов,
+   исходник E:\uwu-trial\scenes\team-stage\stage-b2.png): три пьедестала подиума под прожекторами, два малых — впереди.
+   Картинка квадратная и стоит сверху, под ней тёмная полоса с подписью запаса — поэтому сцена 100 × 106. Карты стоят на
+   пьедесталах: --x — середина пьедестала по ширине, --y — середина его верха по высоте сцены (замер по картинке:
+   подиум 16,9 / 50 / 83 % и 47,3 %, запас 33,4 / 66,5 % и 88,1 % её высоты; × 100/106). Перерисовал фон — перемерь.
+   Карты подиума — 28 % ширины, запаса — 21 % и чуть тише (п. 5). Цифр 1-2-3 под подиумом больше нет.
+   ===================================================================== */
+.grid.five.tm-stage { display: block; position: relative; aspect-ratio: 100 / 106; margin: 0 -14px; padding: 0; border-radius: 0; overflow: hidden;
+  background: linear-gradient(180deg, transparent 88%, #0d0619 94.3%), url('/visuals/team-stage.webp?v=2') center top / 100% auto no-repeat, #0d0619; }
+.tm-stage .tm-slot { position: absolute; z-index: 2; width: var(--w); left: calc(var(--x) - var(--w) / 2); bottom: calc(100% - var(--y)); grid-column: auto; grid-row: auto; }
+.tm-stage .tm-slot.pod { --w: 28%; --y: 44.6%; }
+.tm-stage .tm-slot.bench { --w: 21%; --y: 83.1%; }
+.tm-stage .tm-slot:nth-child(1) { --x: 16.9%; }
+.tm-stage .tm-slot:nth-child(2) { --x: 50%; }
+.tm-stage .tm-slot:nth-child(3) { --x: 83%; }
+.tm-stage .tm-slot:nth-child(4) { --x: 33.4%; }
+.tm-stage .tm-slot:nth-child(5) { --x: 66.5%; }
+.tm-stage .tm-slot > div:first-child { position: relative; z-index: 2; }
+/* Покачивание — на обёртке, не на самой карте (.pv2-fl в «Витрине» профиля, 20.11.2026): на самой карте оно шло на главном
+   потоке — стили пересчитывались каждый кадр, вкладка «Профиль» в покое занимала две трети главного потока (замер: 238
+   пересчётов и ~700 мс работы в секунду → 0 и ~5 мс). Так же, как у сцены «Команды» (.tm-slot > div) */
+.tm-stage .tm-slot > div:first-child, .pv2-moon .pv2-slot > .pv2-fl { animation: tmFloat 3.4s ease-in-out infinite; animation-delay: calc(var(--k) * -.7s); }
+@keyframes tmFloat { 50% { transform: translateY(-4px); } }
+.tm-stage .tm-slot .card { font-size: 10px; box-shadow: 0 10px 16px #000a; }
+.tm-stage .tm-slot.pod .card { font-size: 11.5px; }
+.tm-stage .tm-slot.bench .card { font-size: 9px; filter: saturate(.82) brightness(.88); }
+/* свет на пьедестале под картой */
+.tm-stage .tm-slot::after { content: ''; position: absolute; left: -10%; right: -10%; top: calc(100% - 9px); height: 18px; border-radius: 50%; z-index: 1; pointer-events: none;
+  background: radial-gradient(closest-side, #f7d0ffaa, #ec8fff33 55%, transparent); animation: tmGlow 3.4s ease-in-out infinite; animation-delay: calc(var(--k) * -.7s); }
+.tm-stage .tm-slot.bench::after { background: radial-gradient(closest-side, #d9c8ff88, #a98bff22 55%, transparent); }
+@keyframes tmGlow { 50% { opacity: .55; transform: scaleX(.85); } }
+.tm-stage .tm-slot.cap > div:first-child { filter: drop-shadow(0 0 12px #ffd27a99); }
+/* подпись запаса — на тёмной полосе под картинкой */
+.tm-stage .tm-bench-label { position: absolute; left: 0; right: 0; bottom: 1.2%; z-index: 2; color: #e9d8ff; font-weight: 700; text-shadow: 0 1px 3px #000; }
+.tm-stage .tm-bench-label::before, .tm-stage .tm-bench-label::after { background: #ffffff33; margin: 0 6%; }
+/* прожекторы (живой свет поверх нарисованных) и лепестки */
+.tm-stage .tm-beam { position: absolute; top: -6%; width: 46%; height: 62%; z-index: 1; pointer-events: none; opacity: .2; transform-origin: 50% 0;
+  background: linear-gradient(180deg, #fae3ffaa, #ec8fff22 60%, transparent); -webkit-mask: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent); mask: linear-gradient(90deg, transparent, #000 35%, #000 65%, transparent); }
+.tm-stage .tm-beam.l { left: -6%; animation: tmBeamL 6s ease-in-out infinite; }
+.tm-stage .tm-beam.r { right: -6%; animation: tmBeamR 6s ease-in-out infinite; }
+@keyframes tmBeamL { 0%, 100% { transform: rotate(-26deg); } 50% { transform: rotate(-12deg); } }
+@keyframes tmBeamR { 0%, 100% { transform: rotate(26deg); } 50% { transform: rotate(12deg); } }
+.tm-stage .tm-petals { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.tm-stage .tm-petals i { position: absolute; top: -12px; width: 10px; height: 7px; border-radius: 70% 0 70% 0; background: linear-gradient(135deg, #fae3ff, #ed9fff); opacity: .8; animation: shopPetal 7s linear infinite; }
+.tm-stage .tm-petals i:nth-child(1) { left: 10%; animation-delay: -1s; } .tm-stage .tm-petals i:nth-child(2) { left: 30%; animation-delay: -3.5s; }
+.tm-stage .tm-petals i:nth-child(3) { left: 55%; animation-delay: -5s; } .tm-stage .tm-petals i:nth-child(4) { left: 78%; animation-delay: -2s; } .tm-stage .tm-petals i:nth-child(5) { left: 92%; animation-delay: -6s; }
+.enter .tm-stage .tm-slot { animation: tmDrop .6s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: calc(var(--k) * 90ms + .1s); }
+/* без масштаба (26.11.2026, хозяин игры: «числа в команде на картах как раз опускаются вниз через секунду»): после
+   въезда с scale(.9) браузер перерисовывал карты в настоящем размере, и цифры на табличках вставали на пиксель ниже */
+@keyframes tmDrop { from { opacity: 0; transform: translateY(-40px); } }
+.lite .tm-stage .tm-slot > div:first-child, .lite .tm-stage .tm-slot::after, .lite .tm-stage .tm-beam, .lite .pv2-moon .pv2-slot > .pv2-fl { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pv2-moon .pv2-slot > .pv2-fl { animation: none; } }
+.lite .tm-stage .tm-petals { display: none; }
+
+/* =====================================================================
+   Сундук подиума: отдельная сцена с моделькой.
+   ===================================================================== */
+/* 16.11.2026, разбор: карты — главное (крупно, над сундуком, симметрично, с наклоном и свечением редкости), сундук — фон:
+   до открытия поднят в середину экрана, при открытии уменьшается на 18% и отходит вниз; вспышка изнутри, кольцо и столб
+   света — один раз (podiumChest в fx.js). --st — сундук, --cw — ширина карты по их числу; высота экрана держит обе.
+   Вторая часть разбора — «около 2 секунд»: сундук проступает из темноты (pcRise), напряжение — замок вспыхивает золотом
+   (.pc-lockfx), из щели под крышкой — фиолетовый свет (.pc-seam); карты вылетают рубашкой к игроку и переворачиваются (.pc-flip,
+   --vd), у каждой редкости своё раскрытие (.pc-pop, у Legendary и Mythic — лучи .pc-lr); итог (.done) — «+N» растёт, искры
+   летят в счётчик (.pc-wallet), лучи гаснут, карты чуть покачиваются, «Продолжить». Нажатие до итога — .skip: сразу итог. */
+.pc-wrap { position: fixed; inset: 0; z-index: 82; overflow: hidden; cursor: pointer; text-align: center; --rc: #ec8fff;
+  --st: min(68vw, 280px, 33vh); --cw: min(42vw, 170px, 25vh);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: calc(10px + var(--safe-t, 0px)) 0 calc(5vh + 58px + var(--safe-b, 0px)); /* сцена — над кнопкой «Продолжить» */
+  background: radial-gradient(60% 45% at 50% 52%, #4b2a6a, #1e1229 60%, #0c0712); animation: fade .3s; }
+.pc-wrap.pc-n2 { --cw: min(38vw, 150px, 22vh); }
+.pc-wrap.pc-n3 { --cw: min(26vw, 116px, 19vh); } /* 26vw с 26.11.2026: сундук подиума даёт 3 карты, а при 28vw крайние с наклоном на 375 px заходили за края экрана */
+.pc-wrap.pc-n4 { --cw: min(21vw, 88px, 15vh); }
+.pc-wrap.out { animation: fadeOut .3s forwards; }
+.pc-wrap .ul-rays { top: 44%; opacity: 0; transition: opacity .5s; animation: none; }
+.pc-wrap.open .ul-rays { opacity: 1; animation: raysSpin 20s linear infinite; }
+.pc-wrap.done .ul-rays { opacity: .3; transition: opacity 1.2s; }
+.pc-kicker { position: relative; font: 900 22px var(--hero); color: #fcf3ff; text-shadow: 0 0 16px #ec8fff; animation: sceneUp .5s var(--out) both .1s; }
+.pc-sub { position: relative; font-size: 13px; color: #ebc6f3; animation: sceneUp .5s var(--out) both .2s; }
+.pc-stage { position: relative; width: var(--st); aspect-ratio: 1; transform-origin: 50% 100%;
+  transform: translateY(calc((var(--cw) * 1.5 + 44px - var(--st) * .28) / -2)); transition: transform .65s cubic-bezier(.2, .85, .25, 1) .08s; }
+.pc-wrap.open .pc-stage { transform: scale(.82); }
+.pc-wrap.pc-n0 .pc-stage { transform: none; }
+.pc-glow { position: absolute; left: 50%; top: 55%; width: 120%; aspect-ratio: 1; transform: translate(-50%, -50%) scale(.6); border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #f7d0ffcc, #ec8fff55 35%, transparent 65%); transition: opacity .3s, transform .3s; }
+.pc-wrap[data-charge="1"] .pc-glow { opacity: .35; transform: translate(-50%, -50%) scale(.7); }
+.pc-wrap[data-charge="2"] .pc-glow { opacity: .6; transform: translate(-50%, -50%) scale(.85); }
+.pc-wrap[data-charge="3"] .pc-glow, .pc-wrap.open .pc-glow { opacity: .95; transform: translate(-50%, -50%) scale(1); }
+.pc-shadow { position: absolute; left: 18%; right: 18%; bottom: 4%; height: 8%; border-radius: 50%; background: radial-gradient(#000a, transparent 70%); }
+/* сундук проступает из темноты: светлеет, чуть опускается и садится с пружинкой */
+.pc-box { position: absolute; inset: 0; animation: pcRise .6s cubic-bezier(.3, 1.2, .5, 1) backwards .1s; }
+@keyframes pcRise { 0% { opacity: 0; transform: translateY(-40px) scale(.86); } 60% { opacity: 1; transform: translateY(0) scale(1.05, .95); } 80% { transform: translateY(-4px) scale(.98, 1.02); } }
+.pc-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.pc-box .pc-open { opacity: 0; transform: scale(.96); }
+.pc-wrap.open .pc-box .pc-closed { opacity: 0; transition: opacity .12s; }
+.pc-wrap.open .pc-box .pc-open { opacity: 1; transform: none; transition: opacity .12s, transform .45s cubic-bezier(.15, 1.5, .4, 1); }
+.pc-wrap.jolt .pc-box { animation: pcJolt .3s ease-out; }
+@keyframes pcJolt { 25% { transform: scale(calc(1 + .05 * var(--j, 1)), calc(1 - .05 * var(--j, 1))) rotate(calc(-3deg * var(--j, 1))); } 60% { transform: translateY(calc(-8px * var(--j, 1))) rotate(calc(3deg * var(--j, 1))); } }
+.pc-wrap.open .pc-box { animation: pcPunch .5s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes pcPunch { 20% { transform: scale(1.12, .9); } 55% { transform: translateY(-10px) scale(.96, 1.05); } }
+/* напряжение: свет из щели под крышкой (вдоль ленты, наклон как у сундука) и вспышка замка на каждом толчке.
+   Места — в долях картинки podium-chest.webp, вписанной в квадрат: x = 3,9% + 92,2% × x картинки */
+.pc-seam { position: absolute; left: 25%; top: 37%; width: 68%; height: 10%; border-radius: 50%; transform: rotate(-7deg); pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, #fff 0%, #f3d8ff 26%, #c27bff 56%, #a35be000 100%); transition: opacity .25s; }
+.pc-wrap[data-charge="1"] .pc-seam { opacity: .75; }
+.pc-wrap[data-charge="2"] .pc-seam { opacity: 1; }
+.pc-wrap.jolt .pc-seam { animation: pcSeam .3s ease-out; }
+@keyframes pcSeam { 30% { transform: rotate(-7deg) scaleX(1.12) scaleY(1.6); } }
+.pc-lockfx { position: absolute; left: 63.8%; top: 55%; width: 34%; aspect-ratio: 1; margin: -17% 0 0 -17%; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, #fff6d8 0%, #ffd27acc 35%, #ffc54200 100%); }
+.pc-wrap.jolt .pc-lockfx { animation: pcLock .45s ease-out; }
+@keyframes pcLock { 0% { opacity: 0; transform: scale(.5); } 25% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.25); } }
+.pc-wrap.open .pc-seam, .pc-wrap.open .pc-lockfx { opacity: 0; animation: none; }
+/* вспышка во весь экран — от пасти сундука (--mx/--my из open) и короче прежней */
+.pc-flash { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), #fdf6ffd9, #f2b3ff80 18%, transparent 46%); }
+.pc-wrap.open .pc-flash { animation: chFlash .6s ease-out; }
+/* вспышка изнутри сундука, кольцо света и столб света из пасти — один раз */
+.pc-burst { position: absolute; left: 50%; top: 42%; width: 80%; aspect-ratio: 1; margin: -40% 0 0 -40%; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, #fff 0%, #ffe9fb 18%, #ff9ce8aa 38%, transparent 66%); }
+.pc-wrap.open .pc-burst { animation: pcBurst .55s ease-out; }
+@keyframes pcBurst { 0% { opacity: 1; transform: scale(.2); } 35% { opacity: 1; } 100% { opacity: 0; transform: scale(1.9); } }
+.pc-ring { position: absolute; left: 50%; top: 42%; width: 70%; aspect-ratio: 1; margin: -35% 0 0 -35%; border-radius: 50%; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 0 3px #fff3fd, 0 0 18px 4px #ff9ce8, inset 0 0 14px 2px #ff9ce8; }
+.pc-wrap.open .pc-ring { animation: pcRing .75s cubic-bezier(.2, .7, .3, 1) .05s; }
+@keyframes pcRing { 0% { opacity: .95; transform: scale(.25); } 100% { opacity: 0; transform: scale(2.6); } }
+.pc-beam { position: absolute; left: 50%; bottom: 52%; width: 46%; height: 120%; margin-left: -23%; pointer-events: none; opacity: 0; transform-origin: 50% 100%;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0; background: linear-gradient(0deg, #fff6fdcc 0%, #ff9ce866 35%, transparent 100%); }
+.pc-wrap.open .pc-beam { animation: pcBeam 1.1s ease-out; }
+@keyframes pcBeam { 0% { opacity: 0; transform: scaleY(.2); } 25% { opacity: .9; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(1.1); } }
+/* карты — над сундуком: их место есть всегда (сундук заходит под нижний край ряда); вылетают из пасти (--fx/--fy, с --fd)
+   рубашкой к игроку, встают с наклоном --r и переворачиваются лицом (--vd); за каждой — свечение её редкости (--rc) */
+.pc-loot { position: relative; z-index: 3; display: flex; justify-content: center; align-items: flex-end; gap: 12px; margin: 18px 0 calc(var(--st) * -.28); }
+.pc-loot > div { position: relative; width: var(--cw); opacity: 0; display: grid; gap: 6px; justify-items: stretch; transform-origin: 50% 85%; perspective: 900px; }
+.pc-n3 .pc-loot > div:nth-child(2) { margin-bottom: 14px; }
+.pc-loot .card { font-size: calc(var(--cw) * .093); }
+.pc-loot small { justify-self: center; font: 800 14px var(--display); color: #fcf3ff; text-shadow: 0 1.5px 0 #0b0516, 0 0 8px #000a; }
+.pc-n4 .pc-loot small { font-size: 12px; }
+.pc-flip { position: relative; transform-style: preserve-3d; }
+.pc-face, .pc-back { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.pc-back { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 9%/6%; transform: rotateY(180deg); }
+.pc-rg { position: absolute; z-index: -1; left: -30%; right: -30%; top: -20%; bottom: -12%; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, var(--rc), transparent); }
+.pc-wrap.open .pc-loot > div { opacity: 1; transform: rotate(var(--r, 0deg)); animation: pcFly .56s cubic-bezier(.2, .9, .3, 1) var(--fd, .13s) backwards; }
+@keyframes pcFly { 0% { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 0)) scale(.16); } 18% { opacity: 1; } 72% { transform: translateY(-6px) scale(1.03) rotate(var(--r, 0deg)); } }
+.pc-wrap.open .pc-flip { animation: pcTurn .46s cubic-bezier(.3, 1.3, .5, 1) var(--vd, .7s) backwards; }
+@keyframes pcTurn { 0% { transform: rotateY(180deg); } 100% { transform: rotateY(0deg); } }
+.pc-wrap.open:not(.done) .pc-loot > .r-mythic .pc-flip { animation-name: pcTurnM; animation-duration: .6s; } /* не в .done: иначе сильнее покачивания и крутит карту по кругу */
+@keyframes pcTurnM { 0% { transform: rotateY(180deg) scale(.96); } 55% { transform: rotateY(0deg) scale(1.14); } 100% { transform: rotateY(0deg) scale(1); } }
+.pc-wrap.open .pc-rg { opacity: .6; animation: pcGlowIn .9s ease-out var(--vd, .7s) backwards; }
+@keyframes pcGlowIn { from { opacity: 0; transform: scale(.6); } }
+/* раскрытие по редкости: вспышка цвета редкости (Common и Rare — мягкая, Epic — фиолетовая крупнее, Legendary — золотая,
+   Mythic — розово-золотая) и у Legendary и Mythic лучи за картой: разгораются, пока карта лежит рубашкой (пауза), и остаются */
+.pc-pop { position: absolute; z-index: 2; left: -25%; right: -25%; top: -12%; bottom: 0; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, #fff 0%, var(--rc) 45%, transparent 100%); }
+.pc-wrap.open .pc-pop { animation: pcPopFx .5s ease-out var(--vd, .7s); }
+@keyframes pcPopFx { 0% { opacity: .9; transform: scale(.55); } 100% { opacity: 0; transform: scale(1.35); } }
+.pc-wrap.open .pc-loot > .r-common .pc-pop, .pc-wrap.open .pc-loot > .r-rare .pc-pop { animation-name: pcPopSoft; }
+@keyframes pcPopSoft { 0% { opacity: .55; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.15); } }
+.pc-loot > .r-epic .pc-pop { --rc: #b45cff; left: -45%; right: -45%; top: -25%; bottom: -10%; }
+.pc-loot > .r-mythic .pc-pop { left: -50%; right: -50%; top: -28%; bottom: -12%; background: radial-gradient(closest-side, #fff 0%, #ffd27a 30%, #ff7ac0 58%, transparent 100%); }
+.pc-lr { position: absolute; z-index: -2; left: -55%; right: -55%; top: -40%; bottom: -25%; pointer-events: none; opacity: 0; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, #ffd27a 0 7deg, transparent 7deg 20deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent 100%); mask-image: radial-gradient(closest-side, #000 25%, transparent 100%); }
+.pc-loot > .r-mythic .pc-lr { background: repeating-conic-gradient(from 0deg, #ff7ac0 0 6deg, transparent 6deg 15deg, #ffd27a 15deg 21deg, transparent 21deg 30deg); }
+.pc-wrap.open .pc-lr { opacity: .5; animation: pcLR 1.3s cubic-bezier(.2, .8, .3, 1) var(--ld, .7s) backwards; }
+@keyframes pcLR { 0% { opacity: 0; transform: scale(.45) rotate(-35deg); } 45% { opacity: 1; transform: scale(1.05) rotate(-6deg); } 100% { opacity: .5; transform: scale(1) rotate(0deg); } }
+/* итог: «+N» выскакивает и ненадолго растёт, искры летят в счётчик в углу; карты чуть покачиваются; «Продолжить» */
+.pc-iskry { position: relative; display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 99px; font: 900 18px var(--hero); color: #fcf3ff; background: #ffffff14; box-shadow: inset 0 0 0 1px #ffd27a66; opacity: 0; }
+.pc-iskry > span { display: inline-flex; align-items: center; gap: 6px; }
+.pc-iskry svg { width: 22px; height: 22px; }
+.pc-wrap.done .pc-iskry { opacity: 1; animation: pcPop .45s cubic-bezier(.2, 1.5, .4, 1) backwards; }
+@keyframes pcPop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+.pc-wrap.done .pc-iskry > span { animation: pcNum .75s ease-out .12s backwards; }
+@keyframes pcNum { 35% { transform: scale(1.32); } 70% { transform: scale(.97); } }
+.pc-fly { position: absolute; z-index: 6; width: 22px; height: 22px; pointer-events: none; }
+.pc-fly svg { width: 100%; height: 100%; display: block; }
+/* счётчик искр — на месте подзаголовка: в итоге подзаголовок гаснет, счётчик проступает, искры летят в него (на 360 px в
+   углу он налезал на заголовок) */
+.pc-sub > span:first-child { transition: opacity .3s; }
+.pc-wrap.has-wallet.done .pc-sub > span:first-child { opacity: 0; }
+.pc-wallet { position: absolute; z-index: 4; left: 0; right: 0; top: 50%; width: fit-content; margin: -14px auto 0; display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 11px 5px 7px; border-radius: 99px; font: 800 15px/1 var(--display); color: #ffe7b0; background: #0b0516cc; box-shadow: inset 0 0 0 1.5px #ffd27a66;
+  opacity: 0; transition: opacity .3s; }
+.pc-wrap.done .pc-wallet { opacity: 1; }
+.pc-wallet svg { width: 18px; height: 18px; }
+.pc-wallet.hit { animation: pcHit .22s ease-out; }
+@keyframes pcHit { 40% { transform: scale(1.12); } }
+.pc-wrap.done .pc-flip { animation: pcSway 3.6s ease-in-out infinite; animation-delay: calc(var(--k) * -1.3s); }
+@keyframes pcSway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: translateY(-3px) rotate(1.2deg); } }
+.pc-go { position: absolute; left: 0; right: 0; bottom: calc(5vh + var(--safe-b, 0px)); width: fit-content; min-width: 200px; margin: 0 auto; opacity: 0; pointer-events: none; transition: opacity .35s; }
+.pc-wrap.done .pc-go { opacity: 1; pointer-events: auto; transition-delay: .35s; }
+/* нажатие до итога — сразу итог: без полёта и раскрытия по очереди */
+.pc-wrap.skip .pc-loot > div, .pc-wrap.skip .pc-rg, .pc-wrap.skip .pc-lr, .pc-wrap.skip .pc-pop, .pc-wrap.skip .pc-box { animation: none; }
+.pc-wrap.skip .pc-stage { transition: none; }
+.pc-wrap.skip .pc-go { transition-delay: 0s; }
+.pc-sparks { position: absolute; inset: 0; pointer-events: none; }
+.pc-sparks i { position: absolute; width: 6px; height: 6px; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; }
+.pc-wrap.open .pc-sparks i { animation: lvTwinkle 1.8s ease-in-out infinite; }
+.pc-sparks i:nth-child(1) { left: 22%; top: 30%; animation-delay: .4s !important; } .pc-sparks i:nth-child(2) { left: 74%; top: 26%; animation-delay: .9s !important; }
+.pc-sparks i:nth-child(3) { left: 16%; top: 62%; animation-delay: 1.3s !important; } .pc-sparks i:nth-child(4) { left: 82%; top: 58%; animation-delay: .6s !important; }
+.lite .pc-wrap.open .ul-rays, .lite .pc-wrap.open .pc-sparks i { animation-iteration-count: 1; }
+.lite .pc-wrap.done .pc-flip { animation: none; }
+/* рамка прижата к карте вплотную; подписи карты (сила, имя, редкость, звёзды) лежат поверх рамки, арт — под ней */
+.prof-ava.pf[class*="pf-look-"] > .card { isolation: auto; z-index: auto; }
+.prof-ava.pf[class*="pf-look-"] > .card :is(.bt, .st, .rl, .foot, .cap) { z-index: 6; }
+/* выбор оплаты крутки */
+.pay-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pay-o { position: relative; display: grid; justify-items: center; gap: 4px; padding: 16px 8px 12px; border-radius: 18px; text-align: center; color: var(--text);
+  background: linear-gradient(160deg, #322242, #201629); box-shadow: inset 0 0 0 1.5px #ec8fff66, 0 6px 16px #0006; transition: transform .2s var(--spring); animation: rise .4s var(--out) backwards; }
+.pay-o.isk { box-shadow: inset 0 0 0 1.5px #ffd27a77, 0 6px 16px #0006; background: linear-gradient(160deg, #3f2a1c, #201629); animation-delay: .06s; }
+.pay-o:active { transform: scale(.95); }
+.pay-o:disabled { opacity: .45; }
+.pay-ic { width: 38px; height: 38px; display: grid; place-items: center; font-style: normal; filter: drop-shadow(0 4px 8px #0008); }
+.pay-ic svg { width: 100%; height: 100%; }
+.pay-o b { font: 800 16px var(--display); }
+.pay-o span { display: inline-flex; align-items: center; gap: 3px; font: 700 14px var(--mono); color: #f9e3ff; }
+.pay-o span svg { width: 16px; height: 16px; }
+.pay-o small { font-size: 11px; line-height: 1.3; color: var(--muted); }
+.pay-have { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 12px; }
+.pay-have svg { width: 15px; height: 15px; }
+.pull-b span svg { flex: none; }
+/* обучение не показывается, пока открывается набор и пока не открыты все карты из него */
+/* под сценами (паки, выпадения, сундуки, уровни, титулы, острова, сезон) и пока в итоге крутки есть закрытые карты облачко
+   проводницы скрыто — и обучение, и подсказки. Класс coach-off ставит tutorial.js (наблюдатель за детьми body и #overlay).
+   Не через body:has(…): такое правило браузер перепроверял на каждую вставку элемента в любом месте страницы и пересчитывал
+   стили всего документа — в бою на каждый спрайт эффекта (~450 элементов, ~20 раз за 2 с при ×4 CPU) */
+html.coach-off #coach { display: none !important; }
+
+/* ---------- набор-картинка: свой пакет у каждого верса (public/visuals/packs/<верс>.webp, кадр 440×680, прозрачный фон).
+   Тело пакета — картинка без верхнего обжима; обжим (.op-strip) — та же картинка, обрезанная по --cut, он и срывается. */
+.op-wrap.has-cover .op-pack { aspect-ratio: 440 / 680; width: calc(var(--pw) * 1.08); }
+/* покачивание без поворота: поворот пересэмплирует картинку каждый кадр, и пакет мылится */
+.op-wrap.has-cover:not(.charge, .tear) .op-pack { animation-name: opFloatY; }
+@keyframes opFloatY { 50% { transform: translateY(-8px); } }
+.op-wrap.has-cover .op-body { inset: 0; padding: 0 12% 15%; gap: 3px; justify-content: flex-end; border-radius: 0; overflow: visible;
+  background: none; box-shadow: none;
+  -webkit-mask: var(--cover) 0 0 / 100% 100% no-repeat; mask: var(--cover) 0 0 / 100% 100% no-repeat; }
+.op-wrap.has-cover .op-body::after, .op-wrap.has-cover .op-band { display: none; }
+.op-cover { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: inset(calc(var(--cut) * 100%) 0 0 0); }
+.op-wrap.has-cover .op-foil { opacity: .55; }
+/* пакет — картинка с баннера как есть: без надписей поверх */
+.op-wrap.has-cover :is(.op-logo, .op-title, .op-count) { display: none; }
+.op-wrap.has-cover .op-strip { inset: 0; height: auto; border-radius: 0; overflow: visible; box-shadow: none;
+  background: var(--cover) 0 0 / 100% 100% no-repeat; clip-path: inset(0 0 calc(100% - var(--cut) * 100%) 0);
+  transform-origin: 12% calc(var(--cut) * 100%); }
+.op-wrap.has-cover .op-strip::after, .op-wrap.has-cover .op-strip span { display: none; }
+.op-wrap.has-cover .op-seam { top: calc(var(--cut) * 100% - 1px); left: 10%; right: 10%; }
+/* Тень пакета-картинки нарисована заранее в два холста под ним (fx.js packShadow): тело и обжим. Фильтр drop-shadow на
+   качающемся и падающем пакете видеочип считал заново каждый кадр (26.11.2026). Обёртка тени обжима повторяет правила
+   самого обжима (.op-strip): та же точка поворота, тот же сдвиг за пальцем и тот же срыв. sh-on — холсты готовы: фильтр
+   снят; без него (картинка не загрузилась) всё как раньше */
+.op-sh { position: absolute; left: -120px; top: -120px; width: calc(100% + 240px); height: calc(100% + 240px); pointer-events: none; visibility: hidden; }
+.op-strip-sh { position: absolute; inset: 0; pointer-events: none; transform-origin: 12% calc(var(--cut) * 100%);
+  transform: translateY(calc(var(--pull) * -16px)) rotate(calc(var(--pull) * 10deg)); transition: transform .2s var(--out); }
+.op-wrap.tear .op-strip-sh { animation: opStrip .65s cubic-bezier(.3, .7, .4, 1) forwards; }
+.op-wrap.has-cover.sh-on .op-pack { filter: none; }
+.op-wrap.has-cover.sh-on .op-sh { visibility: visible; }
+/* пока набор разгорается, обёртку заливает свет цвета редкости (только opacity) */
+.op-glow { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(70% 45% at 50% 40%, var(--tc), transparent 70%); opacity: 0; transition: opacity .3s; }
+.op-wrap.charge .op-glow { opacity: calc(var(--heat) * .5); }
+
+/* Вывеска лавки на shop-lavka.webp: «Лавка UWU» целиком текстом (без картинки логотипа), крупным шрифтом игры, светлая, с мягкой тенью — читается на тёмной доске */
+.sv-sign {
+  /* ровно по тёмному полю доски: 10,3–89,6 % по ширине, 9,6–18,9 % по высоте картинки — и по центру в обе стороны */
+  left: 10.3%; right: 10.4%; top: 9.6%; height: 9.3%; display: flex; align-items: center; justify-content: center; white-space: nowrap;
+  font: 800 clamp(24px, 7.6vw, 34px)/1 var(--hero, var(--display)); letter-spacing: .01em; color: #fbf1ff;
+  text-shadow: 0 2px 0 #2a1540, 0 0 14px #c98bff66;
+}

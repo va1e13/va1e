@@ -1,0 +1,455 @@
+:root {
+  --bg: #0e0f14;
+  --panel: #171922;
+  --panel2: #1f2230;
+  --line: #2a2e3d;
+  --text: #f2f3f7;
+  --muted: #9aa0b4;
+  --accent: #ee5dff;
+  --accent2: #f8b3ff;
+  --good: #3ecf8e;
+  --bad: #ff5c5c;
+  --gold: #f5c04a;
+  --r-common: #9aa3ad;
+  --r-rare: #4a9eff;
+  --r-epic: #a463f2;
+  --r-legendary: #f5b938;
+  --r-mythic: #ff4f6d;
+  --radius: 14px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+/* жест «назад» самого браузера (свайп вправо на сенсорном экране в Chrome вне Telegram: Telegram Web, стенд) уводил со страницы
+   вместо перехода на вкладку левее: правило у body на окно просмотра не действует — его берут с html (20.11.2026) */
+html { overscroll-behavior: none; }
+body {
+  font: 15px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  overscroll-behavior: none;
+  user-select: none;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+button:disabled { opacity: .45; cursor: default; }
+input { font: inherit; color: var(--text); }
+.boot { display: grid; place-items: center; height: 100vh; color: var(--muted); }
+
+/* --- каркас --- */
+#app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-width: 520px; margin: 0 auto; }
+.top {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+  border-bottom: 1px solid var(--line); background: var(--bg); flex: none;
+}
+.top .who { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+.top .ava { width: 34px; height: 34px; border-radius: 10px; overflow: hidden; flex: none; background: var(--panel2); }
+.top .nick { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top .lvl { font-size: 12px; color: var(--muted); }
+.wallet { display: flex; gap: 6px; flex: none; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px;
+  background: var(--panel2); font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.chip svg { width: 14px; height: 14px; }
+.chip.dev { background: #3a2a10; color: var(--gold); }
+.content { flex: 1; overflow-y: auto; padding: 14px 14px 24px; -webkit-overflow-scrolling: touch; }
+/* Листание вкладок (08.12.2026, app.js «листание вкладок»): страницы лежат стопкой в .pages — текущая #content и собранные
+   заранее остальные. 10.12.2026, хозяин игры с iPhone: «плавности нет и скорости отклика, как будто какая-то задержка»:
+   спрятанная страница не была нарисована (content-visibility: hidden), и первый кадр свайпа уходил на её стили, раскладку
+   и отрисовку — 0,25–0,35 с на его телефоне. Теперь спрятанная страница нарисована заранее и лежит на своём месте
+   невидимой (opacity: 0; will-change: opacity — с ним и Chrome заранее рисует её растр): палец повёл — ей меняются только
+   сдвиг и непрозрачность в стиле элемента, рисовать нечего.
+   Слой во время перехода не меняется. Движок iPhone перерисовывает страницу целиком со всем вложенным, когда у неё меняется
+   слой — и когда она со слоем auto становится или перестаёт быть своим контекстом наложения (will-change, transform, opacity
+   меньше 1): так было в начале ведения, в момент смены вкладки (тогда слои главной и спрятанной менялись местами — ~0,1 с без
+   кадров после отпускания пальца, замер с телефона) и после доезда. С 13.12.2026 у главной слой 1, у спрятанной в покое — 0
+   (правило [data-pvh] ниже: ролик спрятанной страницы выше главной забирал жест прокрутки); меняется он только в покое,
+   вместе с отметкой data-pvh. Нажатия проходят сквозь спрятанную и всё её содержимое (pointer-events: none).
+   Отметка «спрятана в покое» — атрибут data-pvh (не класс: смена класса у страницы пересчитывала бы стили всех её кнопок,
+   app.js pvCommit); ставится и снимается, только когда страницы стоят (pvHide, pvSnapEnd). Наблюдатели видимости считают
+   спрятанную «на экране» — ролики и петли на ней держит fx.js (pageOff / pageOn), вечные анимации на паузе (pvFreeze). Где
+   памяти мало (pvLive в app.js), дальние страницы спят по-старому (.pv-hide): не нарисованы и не считаются, за левым краем;
+   .pv-cold — такая страница, пока собирается (раскладка нужна, отрисовка — нет). Верх, низ и ширина у всех страниц одни —
+   место #content в колонке #app то же, что было без .pages */
+.pages { flex: 1; position: relative; min-height: 0; overflow: hidden; }
+.pages > .content { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+/* непрозрачность — ровно ноль: слой с ненулевой (хоть 0,0004) телефон рисует каждый кадр. Делать страницу «чуть видимой» в
+   момент касания кнопки меню, чтобы подготовить её к показу, нельзя: iPhone тогда считает касание наведением и нажатие не
+   засчитывает (app.js, перед pvShell) */
+/* Главная страница — всегда над спрятанными (13.12.2026, хозяин игры с основного: «друзья профиль лидеры не прокручиваются
+   вверх только вниз»; замер с его iPhone в тестовом боте: на «Лидерах» 11 из 14 рывков вверх не сдвинули страницу ни на точку
+   и не дали ни одного события прокрутки — под пальцем лежал ролик спрятанной «Арены», а «Профиль» стоял в стопке ниже всех
+   страниц: он стал главным сборкой экрана, pvKeep кладёт новую главную в начало стопки). Ролик у движка iPhone — не слой
+   страницы, а своё окно: pointer-events: none его не выключает, и он забирает жест, если лежит выше главной (как прокрутка
+   спрятанной страницы до 11.12). Рывки вверх начинают выше на экране — там, где у «Арены» и «Круток» ролики, — отсюда «только
+   вниз». Теперь у главной слой 1, у спрятанной в покое ([data-pvh]) — 0: что бы ни лежало на спрятанных, оно под главной.
+   Слой меняется только вместе с отметкой «спрятана в покое» — когда страницы стоят (pvHide, pvSnapEnd); в момент смены
+   вкладки и пока страницы едут, слои те же (смена слоя посреди перехода — ~0,1 с без кадров на iPhone, 10.12.2026).
+   Меню (#app > .nav) — слой 2: выше главной, как было, когда слой у всех страниц был 0 (иначе слой «поймать нажатие мимо
+   меню сообщения» в чате гильдии, .ux-g-catch, закрывал бы и меню) */
+.pages > [data-pvh] { opacity: 0; will-change: opacity; z-index: 0; }
+#app > .nav { z-index: 2; }
+/* нажатия — сквозь спрятанную страницу и всё, что в ней: у части её элементов нажатия включены своими правилами
+   (pointer-events: auto — стрелки рядов, кнопки поверх картинок), наследования от страницы для них мало */
+.pages > [data-pvh], .pages > [data-pvh] * { pointer-events: none !important; }
+/* Спрятанная страница и её части ничего не прокручивают (11.12.2026, хозяин игры с основного: «во вкладках арена и гильдия
+   я не могу пальцем листать страницу вверх вниз свободно»). С 10.12 у всех страниц один слой (z-index: 0 — смена слоя на
+   iPhone перерисовывала страницу целиком), и собранные позже лежат в стопке выше главной; на iPhone у прокручиваемого
+   элемента своя прокрутка движка, и она ловит жест вверх-вниз даже у прозрачной страницы без нажатий — главная под ней
+   не листается. Место прокрутки остаётся (scrollTop при overflow: hidden живёт), на доезде отметку снимают — страница
+   листается снова. Смена отметки на движке iPhone с этим правилом стоит столько же (wk-ovf.mjs). Список — всё, что в
+   стилях листается само (overflow auto/scroll) и бывает на страницах вкладок, во всех файлах стилей (theme.css тоже:
+   ряды «Лидеров» и редкостей обмена — после жалобы на «Профиль» в тот же день); новое такое — сюда же. Исходник движка
+   (RemoteLayerTreeViews.mm, collectDescendantViewsAtPoint): у прокрутки движка область нажатий не сверяется — только
+   «включено ли взаимодействие», размер и попадание точки */
+.pages > [data-pvh] { overflow: hidden !important; }
+.pages > [data-pvh] .ux-g-msgs, .pages > [data-pvh] .ux-g-qcs, .pages > [data-pvh] .ux-g-rqg, .pages > [data-pvh] .ux-g-say .field,
+.pages > [data-pvh] .tabs, .pages > [data-pvh] .shop-nav, .pages > [data-pvh] .vr-row, .pages > [data-pvh] .vb-grid,
+.pages > [data-pvh] .pv-vr, .pages > [data-pvh] .fu-row, .pages > [data-pvh] .fgs-row, .pages > [data-pvh] .fs-row,
+.pages > [data-pvh] .tm-slots, .pages > [data-pvh] .qt-slots, .pages > [data-pvh] .pick-quick, .pages > [data-pvh] .ab-bar,
+.pages > [data-pvh] .lb-kinds, .pages > [data-pvh] .tr-rar, .pages > [data-pvh] .adm-err pre, .pages > [data-pvh] .sk-row { overflow: hidden !important; }
+.pages > [data-pvh] .ux-gm-art.gif { visibility: hidden; } /* гифка шапки гильдии на спрятанной странице не крутится (и не перерисовывает её слой) */
+.pages > .pv-cold { visibility: hidden; }
+.pages > .pv-hide { visibility: hidden; content-visibility: hidden; transform: translateX(-300%); }
+.nav {
+  flex: none; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line);
+  background: var(--bg); padding-bottom: var(--safe-b);
+}
+.nav button { padding: 8px 0 9px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); }
+.nav button svg { width: 22px; height: 22px; }
+.nav button.on { color: var(--accent); }
+.nav .dot { position: relative; }
+.nav .dot::after { content: ''; position: absolute; top: -2px; right: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+/* --- блоки --- */
+.panel { background: var(--panel); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+.panel h3 { margin: 0 0 10px; font-size: 15px; font-weight: 650; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.panel h3 small { font-weight: 500; color: var(--muted); font-size: 12px; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.row { display: flex; align-items: center; gap: 8px; }
+.row.between { justify-content: space-between; }
+.grow { flex: 1; min-width: 0; }
+.bar { height: 6px; border-radius: 3px; background: var(--panel2); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.bar.gold > i { background: var(--gold); }
+.bar.good > i { background: var(--good); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 14px; border-radius: 12px; background: var(--panel2); font-weight: 600; font-size: 14px;
+}
+.btn.primary { background: var(--accent); color: #12071a; }
+.btn.gold { background: var(--gold); color: #261a00; }
+.btn.ghost { background: transparent; border: 1px solid var(--line); }
+.btn.block { width: 100%; }
+.btn.big { padding: 16px; font-size: 18px; border-radius: 16px; letter-spacing: .3px; }
+.btn svg { width: 15px; height: 15px; }
+.btns { display: flex; gap: 8px; }
+.btns > .btn { flex: 1; }
+
+.tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { padding: 7px 12px; border-radius: 999px; background: var(--panel); color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.tabs button.on { background: var(--text); color: var(--bg); }
+
+/* --- карта --- */
+.card {
+  --rc: var(--r-common);
+  position: relative; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden;
+  background: var(--panel2); box-shadow: inset 0 0 0 2px var(--rc);
+}
+.card.r-rare { --rc: var(--r-rare); }
+.card.r-epic { --rc: var(--r-epic); }
+.card.r-legendary { --rc: var(--r-legendary); box-shadow: inset 0 0 0 2px var(--rc), 0 0 14px -4px var(--rc); }
+.card.r-mythic { --rc: var(--r-mythic); box-shadow: inset 0 0 0 2px var(--rc), 0 0 18px -4px var(--rc); }
+.card .media, .card .ph { position: absolute; inset: 0; }
+.card .media img, .card .media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card .ph {
+  background:
+    radial-gradient(120% 80% at 50% 20%, color-mix(in srgb, var(--vc) 55%, transparent), transparent 70%),
+    linear-gradient(170deg, color-mix(in srgb, var(--vc) 70%, #000) 0%, #101118 100%);
+  display: grid; place-items: center;
+}
+.card .ph span { font-size: 2.6em; font-weight: 800; color: rgba(255, 255, 255, .28); letter-spacing: -1px; }
+.card .shade { position: absolute; inset: auto 0 0 0; height: 45%; background: linear-gradient(transparent, rgba(0, 0, 0, .8)); }
+/* низ карты одним блоком: строка звёзд и редкости — над именем, сколько бы строк ни заняло имя (с версом, длинное
+   «Митико Тэндо» в две строки). Раньше звёзды стояли на фиксированной высоте, и имя в две строки ложилось на них.
+   Вторая строка сетки не ниже 1,488em — при коротком имени звёзды на прежнем месте */
+.card .foot { position: absolute; left: 6px; right: 6px; bottom: 6px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(1.488em, auto); }
+.card .nm { grid-row: 2; align-self: end; margin: 0 1px; font-weight: 700; font-size: .82em; line-height: 1.15; text-shadow: 0 1px 2px #000; }
+.card .nm small { display: block; font-weight: 500; font-size: .78em; color: #d8dbe6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .bt {
+  position: absolute; left: 5px; top: 5px; padding: 1px 6px; border-radius: 7px; background: rgba(0, 0, 0, .6);
+  font-weight: 800; font-size: .78em;
+}
+.card .st { position: absolute; right: 5px; top: 5px; width: 1.5em; height: 1.5em; border-radius: 50%; background: rgba(0, 0, 0, .6); display: grid; place-items: center; }
+.card .st svg { width: .9em; height: .9em; }
+/* значок роли (Звезда, Икона, Муза, Бунтарка) — под значком стиля, такой же кружок */
+.card .rl { position: absolute; right: 5px; top: calc(5px + 1.75em); width: 1.5em; height: 1.5em; border-radius: 50%; background: rgba(0, 0, 0, .6); display: grid; place-items: center; }
+.card .rl svg { width: .9em; height: .9em; }
+/* звёзды слева и редкость справа — одна строка по центру. Не помещаются (подиум команды: карта 83 px, пять звёзд
+   и «Legendary») — редкость поднимается строкой выше (wrap-reverse), а не ложится на звёзды */
+.card .srow { grid-row: 1; display: flex; flex-wrap: wrap-reverse; align-items: center; column-gap: 3px; }
+.card .stars { display: flex; gap: 1px; }
+.card .stars svg { width: .75em; height: .75em; fill: var(--gold); }
+.card .rt { margin-left: auto; font-size: .62em; font-weight: 800; letter-spacing: .5px; color: var(--rc); text-transform: uppercase; text-shadow: 0 1px 2px #000; }
+.card.locked .media, .card.locked .ph { filter: grayscale(1) brightness(.35); }
+.card .lock { position: absolute; left: 7px; right: 7px; top: 45%; text-align: center; font-size: .75em; color: var(--muted); }
+.card .lock .bar { margin-top: 4px; }
+.card .cap { position: absolute; left: 50%; top: -1px; transform: translateX(-50%); width: 1.8em; }
+.card .cap svg { width: 100%; fill: var(--gold); filter: drop-shadow(0 1px 2px #000); }
+/* блеск у Mythic — кодом, пока нет анимаций */
+.card.r-mythic::after, .card.r-legendary.sheen::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .22) 50%, transparent 65%);
+  background-size: 250% 100%; animation: sheen 3.2s ease-in-out infinite;
+}
+@keyframes sheen { 0% { background-position: 130% 0; } 60%, 100% { background-position: -130% 0; } }
+
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.grid.five { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.grid.five .card { font-size: 9px; border-radius: 8px; }
+.grid .card { font-size: 12px; }
+.slot-empty { aspect-ratio: 2 / 3; border-radius: 10px; border: 2px dashed var(--line); display: grid; place-items: center; color: var(--muted); font-size: 22px; }
+
+/* --- арена --- */
+.island { position: relative; overflow: hidden; padding: 16px; }
+.island .name { font-size: 20px; font-weight: 750; }
+.island .tro { display: flex; align-items: center; gap: 6px; font-size: 24px; font-weight: 800; }
+.island .tro svg { width: 22px; height: 22px; fill: var(--gold); }
+.theme { display: inline-flex; gap: 6px; align-items: center; margin-top: 10px; padding: 6px 10px; border-radius: 10px; background: var(--panel2); font-size: 13px; }
+.theme svg { width: 14px; height: 14px; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 10px; }
+.cal div { border-radius: 9px; background: var(--panel2); padding: 7px 2px; text-align: center; font-size: 11px; line-height: 1.2; }
+.cal div b { display: block; font-size: 12px; margin-bottom: 2px; }
+.cal div.done { opacity: .4; }
+.cal div.now { box-shadow: inset 0 0 0 2px var(--accent); }
+.task { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.task:first-of-type { border-top: 0; }
+.task .grow .bar { margin-top: 5px; }
+.claim-banner { display: flex; align-items: center; gap: 10px; background: linear-gradient(90deg, #29143b, var(--panel)); border: 1px solid #42235c; }
+
+/* --- крутки --- */
+.banner-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 12px; }
+.banner-hero .card { font-size: 14px; }
+.rates { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rates td { padding: 5px 0; border-top: 1px solid var(--line); }
+.rates td:last-child { text-align: right; }
+.pull-res { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.pull-res.one { grid-template-columns: 1fr; width: 55%; margin: 0 auto; }
+.pull-res .flip { perspective: 600px; cursor: pointer; }
+.pull-res .flip .in { position: relative; transition: transform .45s; transform-style: preserve-3d; }
+.pull-res .flip.open .in { transform: rotateY(180deg); }
+.pull-res .back, .pull-res .front { backface-visibility: hidden; }
+.pull-res .front { position: absolute; inset: 0; transform: rotateY(180deg); }
+.pull-res .back {
+  aspect-ratio: 2 / 3; border-radius: 9px; background: repeating-linear-gradient(45deg, #1b1d28 0 6px, #22253a 6px 12px);
+  box-shadow: inset 0 0 0 2px var(--rc, var(--line)), 0 0 16px -2px var(--rc, transparent);
+}
+.pull-res .card { font-size: 8px; border-radius: 8px; }
+.pull-res.one .card { font-size: 16px; }
+.pull-res .tag { text-align: center; font-size: 11px; margin-top: 4px; min-height: 15px; }
+.pull-res .tag.new { color: var(--accent); font-weight: 700; }
+
+/* --- оверлеи --- */
+#overlay:empty { display: none; }
+.sheet-wrap { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 20; display: flex; align-items: flex-end; justify-content: center; animation: fade .15s; }
+.sheet {
+  width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; background: var(--panel);
+  border-radius: 20px 20px 0 0; padding: 16px 16px calc(18px + var(--safe-b)); animation: up .2s ease-out;
+}
+.sheet .x { float: right; width: 32px; height: 32px; border-radius: 50%; background: var(--panel2); display: grid; place-items: center; }
+.sheet h2 { margin: 2px 0 12px; font-size: 18px; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+.detail { display: grid; grid-template-columns: 42% 1fr; gap: 14px; }
+.detail .card { font-size: 13px; }
+.statl { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 13px; }
+.statl b { text-align: right; }
+.tagline { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 10px; }
+.tagline span { font-size: 11px; padding: 3px 7px; border-radius: 6px; background: var(--panel2); }
+.skill { background: var(--panel2); border-radius: 10px; padding: 9px 10px; margin-top: 10px; font-size: 13px; }
+.skill b { display: block; margin-bottom: 2px; }
+.stepper { display: flex; align-items: center; gap: 8px; }
+.stepper button { width: 34px; height: 34px; border-radius: 10px; background: var(--panel2); font-size: 18px; }
+.field { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); outline: none; }
+
+#toast { position: fixed; left: 50%; bottom: calc(84px + var(--safe-b)); transform: translateX(-50%); z-index: 50; pointer-events: none; }
+#toast div { background: #2b2f40; color: var(--text); padding: 10px 14px; border-radius: 12px; margin-top: 6px; font-size: 14px; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); animation: up .2s; max-width: 86vw; text-align: center; }
+#toast div.err { background: #481e4a; }
+
+/* --- бой --- */
+.battle { position: fixed; inset: 0; z-index: 10; background: radial-gradient(120% 60% at 50% 50%, #1a1426, var(--bg)); display: flex; flex-direction: column; max-width: 520px; margin: 0 auto; }
+.b-top { display: flex; align-items: center; gap: 8px; padding: 10px 12px 4px; }
+.b-top .opp { flex: 1; min-width: 0; }
+.b-top .opp b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-turn { font-size: 12px; color: var(--muted); text-align: right; }
+.timer { height: 3px; margin: 4px 12px 0; background: var(--panel2); border-radius: 2px; overflow: hidden; }
+.timer i { display: block; height: 100%; background: var(--accent); transition: width 1s linear; }
+.b-side { padding: 6px 10px; }
+/* колонки подиума всегда равные (minmax(0, 1fr)): пустое место выбывшей тянки тянется по высоте ряда, и пропорция 2:3
+   раздувала его колонку — живая карта рядом сжималась до 72 px (19.11.2026, хозяин игры: «поч карта мелкой стала») */
+.b-field { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.b-res { display: flex; gap: 6px; justify-content: center; margin: 6px 0; }
+.unit { position: relative; transition: transform .15s, opacity .3s; }
+.unit .card { font-size: 10.5px; }
+.unit.acted .card { filter: brightness(.6); }
+.unit.sel .card { box-shadow: inset 0 0 0 3px #fff, 0 0 18px -2px #fff; }
+.unit.target .card { box-shadow: inset 0 0 0 3px var(--accent), 0 0 18px -2px var(--accent); animation: pulse 1s infinite; }
+.unit.dead { opacity: .15; }
+.unit.empty { aspect-ratio: 2 / 3; }
+@keyframes pulse { 50% { transform: scale(.97); } }
+.hp { margin-top: 4px; height: 7px; border-radius: 4px; background: #241d2a; overflow: hidden; position: relative; }
+.hp i { display: block; height: 100%; background: var(--good); transition: width .35s; }
+.hp i.mid { background: var(--gold); }
+.hp i.low { background: var(--bad); }
+.hp s { position: absolute; top: 0; right: 0; height: 100%; background: rgba(140, 200, 255, .65); }
+.hpn { font-size: 10px; color: var(--muted); text-align: center; margin-top: 1px; }
+.badges { position: absolute; top: 24%; left: 0; right: 0; display: flex; justify-content: center; gap: 3px; pointer-events: none; }
+.badges span { font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 6px; background: rgba(0, 0, 0, .75); }
+.badges .tn { color: #8fd3ff; }
+.badges .em { color: #ffb36b; }
+.mini { width: 38px; }
+.mini .card { font-size: 5px; border-radius: 6px; }
+.mini.dead { opacity: .2; }
+.mini.pick .card { box-shadow: inset 0 0 0 2px var(--accent), 0 0 10px var(--accent); }
+.b-mid { flex: 1; display: grid; place-items: center; padding: 4px 12px; min-height: 48px; }
+.caption { text-align: center; font-size: 14px; color: var(--accent2); min-height: 20px; }
+.b-bottom { padding: 6px 12px calc(10px + var(--safe-b)); }
+.energy { display: flex; align-items: center; gap: 5px; justify-content: center; margin-bottom: 8px; }
+.energy i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--accent); }
+.energy i.on { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.energy span { font-size: 12px; color: var(--muted); margin-left: 6px; }
+.acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.acts .btn { padding: 9px 4px; font-size: 12.5px; flex-direction: column; gap: 1px; }
+.acts .btn small { font-weight: 500; font-size: 10.5px; opacity: .8; }
+.acts .btn.on { background: var(--accent); color: #12071a; }
+.float { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); font-weight: 900; font-size: 20px; color: #fff; text-shadow: 0 2px 4px #000; pointer-events: none; animation: rise .9s ease-out forwards; z-index: 3; white-space: nowrap; }
+.float.crit { color: var(--gold); font-size: 24px; }
+.float.heal { color: var(--good); }
+.float.shield { color: #8fd3ff; font-size: 15px; }
+@keyframes rise { to { transform: translate(-50%, -38px); opacity: 0; } }
+.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.lunge-up { animation: lungeU .3s; }
+.lunge-down { animation: lungeD .3s; }
+@keyframes lungeU { 50% { transform: translateY(-14px) scale(1.04); } }
+@keyframes lungeD { 50% { transform: translateY(14px) scale(1.04); } }
+.result { text-align: center; padding: 8px 0 4px; }
+.result .big { font-size: 34px; font-weight: 900; margin: 6px 0; }
+.result .big.win { color: var(--gold); }
+.result .big.loss { color: var(--muted); }
+.result .gain { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+
+.lb { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.lb .pl { width: 26px; text-align: center; font-weight: 800; color: var(--muted); }
+.lb .ava { width: 30px; height: 30px; border-radius: 8px; overflow: hidden; }
+.nick-color { background: linear-gradient(90deg, #f48fff, #ffd27a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.title-tag { display: inline-block; font-size: 11px; color: var(--accent2); }
+.reflink { display: flex; gap: 6px; }
+.reflink input { flex: 1; min-width: 0; }
+.tier { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 13px; }
+.tier .n { width: 30px; height: 30px; border-radius: 9px; background: var(--panel2); display: grid; place-items: center; font-weight: 800; flex: none; }
+.tier.done .n { background: var(--good); color: #062014; }
+
+/* --- бой помещается в высоту экрана телефона ---
+   Размер карт считаем от высоты окна игры: 100vh — ровно та коробка, в которой стоит бой (.battle — fixed, inset 0),
+   шапки Telegram в ней нет. Не от --tg-viewport-stable-height (так было до 08.12.2026): Telegram на Android бывает
+   оставляет в ней прежнюю высоту окна — у тестера ~600 px при настоящих ~745, — и в одном и том же телефоне карты
+   то крупные, то вдвое мельче с пустой серединой между командами (хозяин игры: «сделай чтоб всегда такой вариант был
+   под все экраны»). Если экран совсем низкий — бой можно прокрутить. */
+.battle {
+  --vh: 100vh;
+  --cardh: clamp(70px, calc((var(--vh) - 455px) / 2), 210px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.b-top { padding: 8px 12px 2px; }
+.b-side { padding: 4px 10px; }
+.b-field .unit { width: min(100%, calc(var(--cardh) * 2 / 3)); margin: 0 auto; }
+.unit .card { font-size: clamp(7.5px, calc(var(--cardh) * 0.065), 11px); }
+.b-res { margin: 4px 0; min-height: 40px; }
+.mini { width: 30px; }
+.b-mid { min-height: 30px; padding: 2px 12px; }
+.b-bottom { padding: 4px 12px calc(8px + var(--safe-b)); }
+.energy { margin-bottom: 6px; }
+.energy i { width: 14px; height: 14px; }
+.acts-wrap { min-height: 50px; margin-bottom: 6px; display: grid; align-items: center; }
+.acts-wrap .acts { margin-bottom: 0; }
+.acts-wrap .caption { margin: 0; }
+.acts .btn { padding: 7px 4px; }
+.b-bottom .btns .btn { padding: 10px 12px; }
+.badges span { font-size: 8px; padding: 2px 4px; }
+
+/* --- обучение --- */
+#coach .blk { position: fixed; z-index: 45; background: rgba(5, 6, 10, .74); }
+#coach .blk.clear { background: transparent; }
+#coach .ring { position: fixed; z-index: 46; border-radius: 14px; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--accent), 0 0 24px 2px rgba(238, 93, 255, .5); }
+#coach .ring.act { animation: ringPulse 1.3s ease-in-out infinite; }
+@keyframes ringPulse { 50% { box-shadow: 0 0 0 3px var(--accent), 0 0 34px 6px rgba(238, 93, 255, .65); } }
+#coach .bubble {
+  position: fixed; z-index: 47; width: min(340px, calc(100vw - 24px));
+  background: #24273a; border: 1px solid #3b405c; border-radius: 16px; padding: 13px 14px 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .55); animation: fade .18s;
+}
+#coach .bubble.coach-free { pointer-events: none; }
+#coach .bubble.coach-free button { pointer-events: auto; }
+#coach .bubble h4 { margin: 0 0 6px; font-size: 16px; }
+#coach .bubble p { margin: 0; font-size: 14px; line-height: 1.42; }
+#coach .bubble .step { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+#coach .bubble .row { margin-top: 12px; gap: 6px; flex-wrap: wrap; }
+#coach .bubble .btn { padding: 8px 12px; }
+#coach .skip { font-size: 12px; color: var(--muted); padding: 4px 0; }
+
+/* --- вторая фаза --- */
+.pickable { border-radius: 12px; padding: 2px; }
+.pickable.pick { box-shadow: 0 0 0 3px var(--accent); }
+.task .tier { padding: 0; }
+.task .tier .n { width: 26px; height: 26px; font-size: 12px; }
+.task.muted .grow { opacity: .6; }
+
+/* ---------- рейтинг на арене (в блоке острова) и таблица лидеров ---------- */
+.rank-row { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 8px 10px 8px 14px; border-radius: 14px;
+  background: rgba(12, 7, 20, .46); border: 1px solid rgba(255, 255, 255, .1); color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.rank-row.ghost { height: 48px; visibility: hidden; }
+.rank-row .grow { min-width: 0; }
+.rank-row .grow b { font-family: var(--display); font-size: 15px; }
+.rank-row .grow .muted { font-size: 13px; }
+.rank-row small { display: block; font-size: 11.5px; color: #dccee6; opacity: .85; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank-row .chev { font-size: 24px; line-height: 1; color: #dccee6; opacity: .7; }
+.rank-top { display: flex; flex: none; }
+.rank-top .rk { width: 30px; height: 30px; border-radius: 50%; overflow: hidden; margin-left: -9px; border: 2px solid #ffd27a; background: var(--panel2); display: grid; place-items: center; font-size: 9px; }
+.rank-top .rk:first-child { margin-left: 0; }
+.rank-top .rk1 { border-color: #ffd27a; z-index: 3; } .rank-top .rk2 { border-color: #d9e2ee; z-index: 2; } .rank-top .rk3 { border-color: #e8a46c; z-index: 1; }
+
+.lb-season { padding: 10px 12px; border-radius: 12px; margin: 4px 0 10px; font-size: 13px; background: rgba(255, 210, 122, .08); border: 1px solid rgba(255, 210, 122, .22); }
+.lb-season small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+.lb-head { margin: -4px 0 6px; }
+.lb-podium { display: grid; grid-template-columns: 1fr 1.18fr 1fr; align-items: end; gap: 8px; margin: 10px 0 8px; }
+.pd { --mc: #ffd27a; display: flex; flex-direction: column; align-items: center; min-width: 0; cursor: pointer; }
+.pd1 { --mc: #ffd27a; } .pd2 { --mc: #d9e2ee; } .pd3 { --mc: #e8a46c; }
+.pd-ava { width: 54px; height: 54px; border-radius: 50%; overflow: hidden; border: 3px solid var(--mc); box-shadow: 0 0 16px -2px var(--mc); background: var(--panel2); display: grid; place-items: center; }
+.pd1 .pd-ava { width: 68px; height: 68px; }
+.pd-crown { width: 26px; height: 18px; color: #ffd27a; margin-bottom: -4px; position: relative; z-index: 2; }
+.pd-crown svg { width: 100%; height: 100%; display: block; fill: currentColor; }
+.pd-nick { margin-top: 6px; max-width: 100%; font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pd-val { font-family: var(--display); font-weight: 800; font-size: 14px; color: var(--mc); }
+.pd-step { width: 100%; margin-top: 6px; border-radius: 10px 10px 4px 4px; display: grid; place-items: center;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mc) 42%, #24182e), #1f1529); border: 1px solid color-mix(in srgb, var(--mc) 35%, transparent); border-bottom: 0; }
+.pd1 .pd-step { height: 56px; } .pd2 .pd-step { height: 40px; } .pd3 .pd-step { height: 30px; }
+.pd-step span { font-family: var(--display); font-weight: 900; font-size: 20px; color: #fff; }
+.pd.empty .pd-step { opacity: .3; }
+.pd.me .pd-nick { color: var(--accent); }
+.lb-sub { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.lb-sub .title-tag { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-isl { flex: none; width: 15px; height: 15px; border-radius: 50%; background-position: center; background-size: cover; box-shadow: 0 0 0 1px rgba(255, 255, 255, .28); }
+.lb.me { background: color-mix(in srgb, var(--accent) 15%, transparent); }
+/* своя строка — всегда внизу листа */
+.lb-mine { position: sticky; bottom: calc(-18px - var(--safe-b)); z-index: 3; display: flex; align-items: center; gap: 10px;
+  margin: 10px -16px calc(-18px - var(--safe-b)); padding: 11px 22px calc(12px + var(--safe-b));
+  background: #2c1e38; border-top: 1px solid rgba(240, 175, 255, .25); box-shadow: 0 -10px 24px rgba(0, 0, 0, .35); }
+.lb-mine .pl { width: 26px; text-align: center; font-family: var(--display); font-weight: 800; color: var(--accent); }
+.lb-mine .ava { width: 32px; height: 32px; border-radius: 9px; overflow: hidden; }
+.lb-mine .lb-sub { font-size: 12px; color: var(--muted); }
+.lb-mine b { font-family: var(--display); }

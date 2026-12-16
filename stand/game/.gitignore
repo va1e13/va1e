@@ -1,0 +1,14 @@
+node_modules/
+.env
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/app-url.txt
+data/launcher.pid
+data/share/
+tools/sim-week-report-*.json
+tools/guild-month-report-*.json
+tools/guild-month-out/
+data/art-backup/
+data/avatars/
+data/guild-art/

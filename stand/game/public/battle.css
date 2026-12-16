@@ -1,0 +1,350 @@
+/* Бой: сцена-подиум и эффекты (public/battle-fx.js).
+   Главное — телефон не должен греться: пока игрок думает, на экране не крутится ничего.
+   Поэтому здесь глушатся бесконечные анимации карт и фона, фон — заранее размытая картинка без filter,
+   а эффекты действий двигают только transform и opacity. */
+
+/* под боем ничего не рисуем: арена и живой фон выключены совсем (не просто скрыты) */
+body.in-battle #app, body.in-battle #bg { display: none !important; }
+
+/* ---------- фон: остров ----------
+   Вид тот же, что был (размытый остров, который медленно плывёт, лучи, туман, частицы, свет хода),
+   но без того, что грело телефон: размытие картинки сделано один раз в canvas (battle-fx softArt),
+   у слоёв сняты filter: blur и mix-blend-mode — их пересчёт шёл каждый кадр. Двигаются они только transform/opacity. */
+/* картинка — размытый остров: правило #battle[data-soft="<остров>"]::before ставит app.js (battleSoft) */
+#battle::before { filter: none !important; inset: -12px; background: none center / cover no-repeat; }
+#battle.won::before, #battle.lost::before { filter: none !important; }
+#battle.thud::before { animation: sceneDrift 28s ease-in-out infinite alternate !important; }
+#battle .b-scene .isl-rays { filter: none !important; mix-blend-mode: normal !important; opacity: .36; }
+#battle .b-scene .isl-fog { filter: none !important; }
+#battle .b-scene[data-scene="oasis"] .isl-fog { animation: fogDrift 15s ease-in-out infinite alternate !important; }
+#battle .b-scene .island-motes i { filter: none !important; }
+/* блики на воде «Пляжного» в бою — тоньше и без свечения: иначе белые чёрточки ложатся на цифры здоровья */
+#battle .b-scene[data-scene="beach"] .island-motes i { height: 1px !important; background: #fffaf04d !important; box-shadow: none !important; }
+#battle .hpn { text-shadow: 0 1px 2px rgba(10, 4, 16, .85); }
+#battle .b-scene[data-scene="sky"] .island-motes i { background: radial-gradient(ellipse at center, #ffffff3a, #ffffff00 70%); }
+#battle .b-scene .b-glow { filter: none !important; }
+#battle .b-scene .b-glow.a { --glow: radial-gradient(ellipse 50% 60% at 50% 100%, #e75fffa0, #e75fff55 40%, transparent 75%); }
+#battle .b-scene .b-glow.b { --glow: radial-gradient(ellipse 50% 60% at 50% 0%, #8a6bff9a, #8a6bff4d 40%, transparent 75%); }
+/* итог боя: свет и тень поверх, без фильтров по фону */
+#battle .b-scene { transition: background-color 1s; }
+#battle.won .b-scene { background: rgba(255, 226, 170, .1); }
+#battle.lost .b-scene { opacity: 1; background: rgba(8, 5, 14, .5); }
+
+/* ---------- карты в бою: всё неподвижно, свечение редкости — статичное ---------- */
+#battle .card, #battle .card *, #battle .card::before, #battle .card::after, #battle .card *::before, #battle .card *::after { animation: none !important; }
+#battle .card .aura::before, #battle .card .aura::after { filter: none !important; opacity: .32; transform: none; }
+#battle .card .aura b { display: none; }
+#battle .card.r-legendary, #battle .card.r-mythic { box-shadow: inset 0 0 0 2px var(--rc), 0 0 14px 0 var(--rc); }
+#battle .unit.acted .card, #battle .unit.hit .card { filter: none !important; }
+#battle .unit { transition: opacity .3s; }
+/* сходившая — затемнение отдельным слоем, а не filter по всей карте */
+.unit .u-dim { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 2 / 3; border-radius: 12px; background: rgba(12, 8, 20, .52); opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 4; }
+.unit.acted .u-dim { opacity: 1; transition: opacity .3s .95s; } /* тускнеет после своего действия, а не до позы */
+/* подиум под картой: мягкий свет на полу, статичный */
+.unit .pod { position: absolute; left: -8%; right: -8%; top: calc(100% - 24px); height: 26px; border-radius: 50%; pointer-events: none; z-index: -1;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(247, 214, 255, .32), rgba(237, 150, 255, .1) 55%, rgba(237, 150, 255, 0) 72%); }
+.b-side:first-of-type .unit .pod { background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(214, 200, 255, .28), rgba(160, 130, 255, .08) 55%, rgba(160, 130, 255, 0) 72%); }
+/* выбранная — приподнята, рамка и подставка без пульсаций */
+#battle .unit.sel .card { animation: none !important; transform: translateY(-6px); box-shadow: 0 0 0 2px #fff, 0 10px 24px -4px rgba(231, 95, 255, .75); }
+#battle .unit.sel::before { animation: none !important; opacity: .9; }
+/* цель — статичная рамка; вращается только прицел (transform, дёшево) и только пока выбираешь */
+#battle .unit.target .card { animation: none !important; box-shadow: inset 0 0 0 3px var(--accent), 0 0 16px -2px var(--accent); }
+#battle .unit.target::after { box-shadow: none; animation-duration: 6s; }
+
+/* полоса времени хода — масштабом, а не шириной (без перерасчёта раскладки) */
+#battle .timer i { width: 100% !important; transform-origin: 0 50%; transition: transform .45s linear; will-change: transform; }
+
+/* ---------- Вдохновение: кристаллы, горят ровно, без мигания ---------- */
+#battle .energy i { animation: none !important; transition: background-color .25s, border-color .25s; border-radius: 50%; position: relative; }
+#battle .energy i.on { background: radial-gradient(circle at 35% 30%, #fff 0 12%, #f2b3ff 30%, #e75fff 62%, #a834c2 100%); border-color: #f7d0ff; box-shadow: 0 0 8px rgba(231, 95, 255, .7); }
+
+/* ---------- слой эффектов ---------- */
+.bfx { position: absolute; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+.bfx-s, .bfx-veil, .bfx-glitch, .bfx-clone, .bfx-num, .bfx-label, .bfx-turn { position: absolute; left: 0; top: 0; pointer-events: none; }
+.bfx-s { display: block; background-position: center; background-size: 100% 100%; background-repeat: no-repeat; }
+.bfx-veil { display: block; border-radius: 12px; background: #fff; }
+.bfx-glitch { display: block; mix-blend-mode: normal; }
+.bfx-clone { margin: 0; }
+.bfx-clone .bfx-shade { position: absolute; inset: 0; border-radius: inherit; background: #0b0812; opacity: 0; z-index: 9; }
+.bfx-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bfx-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; }
+.bfx-svg .g { stroke: #b77bff; stroke-width: 13; opacity: .62; }
+.bfx-svg .c { stroke: #fff; stroke-width: 3.2; }
+
+/* цифры: урон белый с розовой обводкой, лечение мятное, щит голубой, смущение фиолетовое */
+.bfx-num { font: 800 25px/1 var(--display, system-ui); color: #fff; white-space: nowrap; letter-spacing: .01em;
+  text-shadow: -1px -1px 0 #651f9c, 1px -1px 0 #651f9c, -1px 1px 0 #651f9c, 1px 1px 0 #651f9c, 0 2px 0 #651f9c, 0 4px 8px rgba(10, 4, 16, .55), 0 0 6px rgba(234, 90, 255, .3); }
+.bfx-num.big { font-size: 34px; color: #fff6d8; text-shadow: -1px -1px 0 #94540a, 1px -1px 0 #94540a, -1px 1px 0 #94540a, 1px 1px 0 #94540a, 0 2px 0 #94540a, 0 4px 8px rgba(10, 4, 16, .55), 0 0 8px rgba(255, 200, 90, .35); }
+.bfx-num.heal { color: #eafff6; text-shadow: -1px -1px 0 #16714f, 1px -1px 0 #16714f, -1px 1px 0 #16714f, 1px 1px 0 #16714f, 0 2px 0 #16714f, 0 4px 8px rgba(10, 4, 16, .55), 0 0 6px rgba(124, 240, 196, .3); }
+.bfx-num.shield { font-size: 18px; color: #ffeefc; text-shadow: -1px -1px 0 #801c6c, 1px -1px 0 #801c6c, -1px 1px 0 #801c6c, 1px 1px 0 #801c6c, 0 2px 0 #801c6c, 0 4px 8px rgba(10, 4, 16, .55), 0 0 6px rgba(255, 111, 226, .3); }
+.bfx-num.stun { font-size: 17px; color: #f6eeff; text-shadow: -1px -1px 0 #4a2280, 1px -1px 0 #4a2280, -1px 1px 0 #4a2280, 1px 1px 0 #4a2280, 0 2px 0 #4a2280, 0 4px 8px rgba(10, 4, 16, .55), 0 0 6px rgba(183, 123, 255, .3); }
+.bfx-label { font: 800 13px/1 var(--display, system-ui); letter-spacing: .06em; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+.bfx-label.crit { color: #3a2200; background: linear-gradient(180deg, #fff2c4, #ffcf5c); box-shadow: 0 3px 8px rgba(10, 4, 16, .45), 0 0 6px rgba(255, 200, 90, .35); }
+
+/* лента смены хода */
+.bfx-turn { padding: 8px 34px; white-space: nowrap; text-align: center; }
+.bfx-turn b { display: block; font: 800 18px/1 var(--display, system-ui); letter-spacing: .04em; color: #fff; }
+.bfx-turn small { display: block; margin-top: 4px; text-align: center; font: 700 12px/1.1 var(--display, system-ui); color: #ffd3a8; letter-spacing: .02em; }
+/* пока баннер хода на экране — подпись боя под ним не видна (bfx.turn ставит класс turnfx) */
+#battle.turnfx .b-mid .caption { visibility: hidden; } /* не opacity: появление подписи (capIn) само крутит opacity */
+.bfx-turn.mine { background: linear-gradient(90deg, rgba(231, 95, 255, 0), rgba(231, 95, 255, .85) 20%, rgba(231, 95, 255, .85) 80%, rgba(231, 95, 255, 0)); }
+.bfx-turn.opp { background: linear-gradient(90deg, rgba(138, 107, 255, 0), rgba(118, 90, 230, .85) 20%, rgba(118, 90, 230, .85) 80%, rgba(138, 107, 255, 0)); }
+
+/* вставка навыка Mythic / Legendary (bfx.cutIn): косая полоса через экран — линии скорости, героиня крупно, имя и навык.
+   Полоса 150vw (повёрнутая — без пустых углов), видимая часть — середина. Двигаются только transform/opacity */
+.bfx-cut { position: absolute; left: 0; top: 0; width: 150vw; height: min(25vh, 190px); margin: calc(min(25vh, 190px) / -2) 0 0 -75vw;
+  overflow: hidden; pointer-events: none; background: var(--ci); border-block: 3px solid #160b2a; box-shadow: 0 0 0 2px var(--ca), 0 8px 0 2px #160b2a; }
+.bfx-cut .ct-lines { position: absolute; left: 0; top: 0; width: 300%; height: 100%; background-size: auto 100%; background-repeat: repeat-x; }
+.bfx-cut.opp .ct-lines { left: auto; right: 0; } /* у соперницы линии бегут вправо — слой тянется влево, иначе открывается край */
+.bfx-cut .ct-art { position: absolute; top: 0; bottom: 0; left: 46%; width: 38%; }
+.bfx-cut.opp .ct-art { left: 16%; }
+.bfx-cut .ct-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+/* арт растворяется в полосе к тексту: неподвижный градиент поверх (маска на движущемся слое пересчитывалась бы каждый кадр) */
+.bfx-cut .ct-fade { position: absolute; top: 0; bottom: 0; left: 40%; width: 14%; background: linear-gradient(90deg, var(--ci) 20%, transparent); }
+.bfx-cut.opp .ct-fade { left: 46%; background: linear-gradient(270deg, var(--ci) 20%, transparent); }
+.bfx-cut .ct-text { position: absolute; top: 50%; left: 20%; width: 33%; translate: 0 -50%; text-align: left; color: #fff;
+  text-shadow: 2px 0 #160b2a, -2px 0 #160b2a, 0 2px #160b2a, 0 -2px #160b2a, 1.5px 1.5px #160b2a, -1.5px 1.5px #160b2a, 1.5px -1.5px #160b2a, -1.5px -1.5px #160b2a, 0 4px 0 #160b2a; }
+.bfx-cut.opp .ct-text { left: auto; right: 20%; text-align: right; }
+.bfx-cut .ct-text small { display: block; margin-bottom: 6px; font: 700 13px/1.1 var(--display, system-ui); color: var(--ca); }
+.bfx-cut .ct-text b { display: block; font: 400 clamp(16px, 5vw, 22px)/1.1 var(--hero, var(--display, system-ui)); overflow-wrap: normal; } /* перенос только по словам */
+
+/* вставка Mythic (bfx.cutIn → cutInMythic): затемнение, фокус-линии розовым и голубым, вертикальный кадр с героиней
+   в двойной рамке, табличка с именем и навыком; уходит, разрезаясь по диагонали на две половины.
+   Позиции — от центра (--cx, --cy) и размера кадра (--pw, --ph), которые ставит JS; двигаются только transform/opacity */
+.bfx-cutm { position: absolute; inset: 0; z-index: 3; pointer-events: none; } /* поверх картинок приёма: его сцена начинается, пока кадр ещё расходится */
+.bfx-cutm .cm-veil { position: absolute; inset: 0; background: var(--cv, rgba(12, 4, 22, .64)); opacity: 0; }
+.bfx-cutm .cm-rays { position: absolute; left: calc(var(--cx) - var(--rs) / 2); top: calc(var(--cy) - var(--rs) / 2); width: var(--rs); height: var(--rs);
+  background-size: 100% 100%; opacity: 0; }
+.bfx-cutm .cm-frame, .bfx-cutm .cm-half { position: absolute; left: calc(var(--cx) - var(--pw) / 2); top: calc(var(--cy) - var(--ph) / 2); width: var(--pw); height: var(--ph); }
+.bfx-cutm .cm-frame { border: 3px solid var(--ca, #ff2e88); border-radius: 8px; opacity: 0; }
+.bfx-cutm .cm-frame.c { border-color: var(--cb, #3fe0ff); }
+.bfx-cutm .cm-half { opacity: 0; }
+.bfx-cutm .cm-half.a { clip-path: polygon(0 0, 100% 0, 100% 37%, 0 63%); }
+.bfx-cutm .cm-half.b { clip-path: polygon(0 63%, 100% 37%, 100% 100%, 0 100%); }
+.bfx-cutm .cm-panel { position: absolute; inset: 0; overflow: hidden; border-radius: 8px; background: linear-gradient(160deg, #4a1660, #ff2e8855 55%, #12081f); }
+.bfx-cutm .cm-panel img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 16%; }
+.bfx-cutm .cm-panel::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 4px #160b2a, inset 0 0 0 7px #fff; }
+.bfx-cutm .cm-ph { position: absolute; inset: 0; background: radial-gradient(60% 45% at 50% 38%, #3fe0ff55, transparent 70%), repeating-linear-gradient(-28deg, #ffffff10 0 2px, transparent 2px 9px); }
+.bfx-cutm .cm-plate { position: absolute; left: 50%; top: calc(var(--cy) + var(--ph) / 2 - 24px); translate: -50% 0; min-width: 52%; max-width: 88%; padding: 8px 18px 10px;
+  text-align: center; color: #fff; background: #160b2a; border-radius: 4px; box-shadow: 0 0 0 2px var(--ca, #ff2e88), 0 0 0 4px var(--cb, #3fe0ff), 6px 7px 0 3px #160b2a; opacity: 0; }
+.bfx-cutm .cm-plate small { display: block; margin-bottom: 4px; font: 700 13px/1.1 var(--display, system-ui); color: var(--cs, #ff8cc0); }
+.bfx-cutm .cm-plate b { display: block; font: 400 clamp(17px, 5.4vw, 24px)/1.1 var(--hero, var(--display, system-ui)); }
+/* движение, пока кадр Mythic на экране: наезд камеры, линии скорости, блик, блеск по табличке, черта разреза */
+.bfx-cutm .cm-panel img, .bfx-cutm .cm-ph { transform-origin: 50% 30%; }
+.bfx-cutm .cm-speed { position: absolute; left: 0; top: 0; width: 300%; height: 100%; background-size: auto 100%; background-repeat: repeat-x; opacity: 0; }
+.bfx-cutm.opp .cm-speed { left: auto; right: 0; }
+.bfx-cutm .cm-gloss { position: absolute; top: -10%; bottom: -10%; left: 0; width: 42%; opacity: 0;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .16) 35%, rgba(255, 255, 255, .58) 50%, rgba(255, 255, 255, .16) 65%, transparent); }
+.bfx-cutm .cm-plate { overflow: hidden; width: max-content; } /* длинное название приёма — в ширину, а не столбиком в три строки */
+.bfx-cutm .cm-shine { position: absolute; top: 0; bottom: 0; left: 0; width: 40%; opacity: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .32) 50%, transparent); }
+.bfx-cutm .cm-slash { position: absolute; left: var(--cx); top: var(--cy); width: calc(var(--pw) * 1.35); height: 3px; border-radius: 2px; opacity: 0;
+  background: #fff; box-shadow: 0 0 0 1px var(--ca, #ff2e88), 0 0 10px 2px var(--cb, #3fe0ff); }
+
+/* слабый телефон: ещё проще */
+.lite #battle .unit .pod { display: none; }
+.lite .bfx-num { text-shadow: 0 2px 0 #9d28b0; }
+.lite .bfx-num.heal { text-shadow: 0 2px 0 #1d8a64; }
+
+/* лента удара по дуге (Элегантная, комета Звезды) */
+.bfx-svg .rg { stroke-width: 9; opacity: .38; }
+.bfx-svg .rc { stroke: #fff6dc; stroke-width: 2.2; }
+/* золотая лента удара «Элегантной» — как манга: контур тушью и плоский цвет, без полупрозрачного свечения */
+.bfx-svg .ri { stroke: #160b2a; stroke-width: 7.5; }
+.bfx-svg .rk { stroke-width: 4; }
+
+
+/* приёмы королев (battle-fx queenMove): линии печати Цунаде, разряды Йоруичи, хлыст Мицури — подложка и середина */
+.bfx-svg .sg { stroke: #b46bff; stroke-width: 7; opacity: .55; }
+.bfx-svg .sc { stroke: #f4e9ff; stroke-width: 2; }
+.bfx-svg .yg { stroke: #9fe8ff; stroke-width: 9; opacity: .5; }
+.bfx-svg .yc { stroke: #fff; stroke-width: 2.4; }
+.bfx-svg .wg { stroke: #ff5fae; stroke-width: 12; opacity: .75; }
+.bfx-svg .wc { stroke: #a8f07a; stroke-width: 3.2; }
+/* приёмы боссов-злодеев (09.11.2026): нити Дофламинго, разрезы Сукуны, рваная аура Гароу */
+.bfx-svg .dg { stroke: #ff9fd9; stroke-width: 5; opacity: .5; }
+.bfx-svg .dc { stroke: #fff4fb; stroke-width: 1.4; }
+.bfx-svg .kg { stroke: #ff2a3d; stroke-width: 9; opacity: .6; }
+.bfx-svg .kc { stroke: #fff; stroke-width: 2.4; }
+.bfx-svg .mg { stroke: #9d6bff; stroke-width: 9; opacity: .55; }
+.bfx-svg .mc { stroke: #f1e6ff; stroke-width: 2.2; }
+
+/* Испытания: подписи приёмов королевы над картой */
+.bfx-num.info { font-size: 17px; color: #ffeef0; text-shadow: -1px -1px 0 #7a0015, 1px -1px 0 #7a0015, -1px 1px 0 #7a0015, 1px 1px 0 #7a0015, 0 2px 0 #7a0015, 0 4px 8px rgba(10, 4, 16, .55); }
+
+/* ---------- эмоции в бою (app.js: emoToggle / emoSend / emoShow) ----------
+   Кнопка — слева у своего запаса; лоток и всплывающие стикеры — в слое .b-emo поверх поля и эффектов.
+   --emo-b и --emo-t ставит emoPlace(): низ лотка и своей эмоции — над кнопкой, эмоция соперника — под его именем. */
+#battle .b-side:not(.opp-side) { position: relative; }
+.emo-btn { position: absolute; left: 10px; bottom: 4px; z-index: 3; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: linear-gradient(180deg, #5a2c88, #24103f); box-shadow: inset 0 0 0 1.5px #ff9ce8aa, 0 3px 0 var(--ink, #160b2a); transition: transform .12s, filter .2s; }
+.emo-btn img { display: block; width: 36px; height: 36px; margin: 4px; object-fit: contain; pointer-events: none; }
+.emo-btn:active { transform: translateY(2px); box-shadow: inset 0 0 0 1.5px #ff9ce8aa, 0 1px 0 var(--ink, #160b2a); }
+.emo-btn.wait { filter: grayscale(.7) brightness(.75); }
+/* 15.11.2026, хозяин игры: «саму панель и сами стикеры сделать поменьше» — лоток 54 → 44 px на эмоцию, стикер 96 → 76 px
+   (--emo-s: от него считается и кадр живого стикера) */
+.b-emo { position: absolute; inset: 0; z-index: 45; pointer-events: none; --emo-s: 76px; }
+.emo-tray { position: absolute; left: 8px; bottom: var(--emo-b, 150px); display: grid; grid-template-columns: repeat(5, 44px); gap: 5px; padding: 6px; border-radius: 17px; pointer-events: auto;
+  background: linear-gradient(160deg, #3a1c5cf7, #1d0f36fa); box-shadow: inset 0 0 0 1.5px #c98bff, 0 4px 0 var(--ink, #160b2a), 0 12px 26px #000a;
+  transform-origin: 8% 100%; animation: emoTray .2s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes emoTray { from { opacity: 0; transform: scale(.6) translateY(10px); } }
+.emo-tray .emo { width: 44px; height: 44px; padding: 2px; border: 0; border-radius: 12px; background: #ffffff14; cursor: pointer; transition: transform .1s, background .1s; }
+.emo-tray .emo img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.emo-tray .emo:active { transform: scale(.88); background: #ffffff30; }
+.emo-mute { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 8px; border: 0; border-radius: 12px; background: #ffffff10; color: #e9d8ff; font: 600 12px var(--body); cursor: pointer; }
+.emo-mute i { width: 15px; height: 15px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px #c98bff; }
+.emo-mute[aria-pressed="true"] i { background: #c98bff; box-shadow: inset 0 0 0 1.5px #c98bff, inset 0 0 0 3.5px #24103f; }
+.emo-pop { position: absolute; left: 14px; width: var(--emo-s, 76px); height: var(--emo-s, 76px); pointer-events: none; filter: drop-shadow(0 3px 0 #160b2a) drop-shadow(0 7px 10px #0009); animation: emoPop 2.5s both; }
+.emo-pop.mine { bottom: var(--emo-b, 150px); transform-origin: 30% 100%; }
+.emo-pop.opp { top: var(--emo-t, 64px); transform-origin: 30% 0; }
+.emo-pop img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* живой стикер (app.js: emoShow, tools/emote-anim.py): кадр 352×380 на стикер 256 — поля 48, 52, 48, 72 (слева, сверху,
+   справа, снизу) под размах движения и тень (у «шока» волосы встают дыбом); размеры — в долях --emo-s. Тень запечена в кадры:
+   CSS-фильтр на картинке, у которой меняются кадры, пересчитывался бы каждый кадр */
+.emo-pop.live { filter: none; animation-duration: 2.1s; } /* живой стикер — 1,72 с: уход начинается, когда он доиграл */
+.emo-pop.live img { width: calc(var(--emo-s, 76px) * 352 / 256); height: calc(var(--emo-s, 76px) * 380 / 256); max-width: none;
+  margin: calc(var(--emo-s, 76px) * -52 / 256) 0 0 calc(var(--emo-s, 76px) * -48 / 256); object-fit: fill; }
+@keyframes emoPop { 0% { opacity: 0; transform: scale(.3) rotate(-14deg); } 8% { opacity: 1; transform: scale(1.16) rotate(5deg); } 14% { transform: scale(.96) rotate(-2deg); } 20% { transform: scale(1.04) rotate(1deg); } 27%, 84% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(.6) translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .emo-pop { animation: emoPopCalm 2.5s both; } @keyframes emoPopCalm { 0%, 100% { opacity: 0; } 8%, 84% { opacity: 1; } } }
+
+/* ---------- сцена острова (10.11.2026, app.js: battleStage, battle-fx.js: stageTurn) ----------
+   Вместо размытого острова — своя арена: фон public/battle/<id>.webp без размытия и без наезда (камера стоит),
+   карты стоят на подиуме из того же места (песчаный холм, сугроб, облако): .pod — под низом бойца (под полосой здоровья
+   и цифрой), шире карты на 14% с каждой стороны; соседние подиумы сливаются в гряду под рядом. Внутри карты его не было
+   бы видно: карты стоят вплотную, а под картой — полоса здоровья.
+   Постоянные лучи, туман и частицы острова здесь не нужны: сцена оживает эффектом на каждый ход. */
+#battle[data-stage]::before { inset: 0; background-position: 50% 0 !important; background-size: cover !important; animation: none !important; }
+#battle[data-stage="rookie"] { --stage-art: url("/battle/rookie.webp?v=2"); --stage-base: url("/battle/rookie-base.webp?v=2"); }
+#battle[data-stage="beach"] { --stage-art: url("/battle/beach.webp?v=2"); --stage-base: url("/battle/beach-base.webp?v=1"); }
+#battle[data-stage="sakura"] { --stage-art: url("/battle/sakura.webp?v=2"); --stage-base: url("/battle/sakura-base.webp?v=1"); }
+#battle[data-stage="neon"] { --stage-art: url("/battle/neon.webp?v=2"); --stage-base: url("/battle/neon-base.webp?v=1"); }
+#battle[data-stage="oasis"] { --stage-art: url("/battle/oasis.webp?v=2"); --stage-base: url("/battle/oasis-base.webp?v=1"); }
+#battle[data-stage="ice"] { --stage-art: url("/battle/ice.webp?v=2"); --stage-base: url("/battle/ice-base.webp?v=1"); }
+/* арена рейда (15.12.2026, хозяин игры: «давай в банане нарисуем новую нормальную арену не иишную»): ледяной колизей с троном
+   во весь кадр — в правиле «шире сцены на 21%» ниже она среди исключений; живой ролик Kling 4.5 на весь кадр (fx.js NY_LOOP_V);
+   подставка карт — своя, плита льда этой арены («подставки под карты тоже сделай новые в банане под арену») */
+#battle[data-stage="raid"] { --stage-art: url("/battle/raid.webp?v=1"); --stage-base: url("/battle/raid-base.webp?v=2"); }
+#battle[data-stage="sky"] { --stage-art: url("/battle/sky.webp?v=2"); --stage-base: url("/battle/sky-base.webp?v=1"); }
+#battle[data-stage="olympus"] { --stage-art: url("/battle/olympus.webp?v=2"); --stage-base: url("/battle/olympus-base.webp?v=1"); }
+/* Инферно, девятый остров (25.11.2026). Картинки пока временные — с арены босса Сукуны, до своих; арена во весь кадр,
+   поэтому в правиле «шире сцены на 21%» ниже она среди исключений */
+#battle[data-stage="inferno"] { --stage-art: url("/battle/inferno.webp?v=2"); --stage-base: url("/battle/inferno-base.webp?v=1"); }
+/* Острова 10–13 (26.11.2026, пока только в тестовом боте). Картинки временные — арены Оазиса, Сакуры, Острова новичков и
+   Ледяного дворца в другом свете (tools/island-temp-art.py): раскладка у них та же, что у исходных арен, поэтому и правило
+   «шире сцены на 21%» ниже действует на них так же */
+#battle[data-stage="atlantis"] { --stage-art: url("/battle/atlantis.webp?v=2"); --stage-base: url("/battle/atlantis-base.webp?v=1"); }
+#battle[data-stage="dragon"] { --stage-art: url("/battle/dragon.webp?v=2"); --stage-base: url("/battle/dragon-base.webp?v=1"); }
+#battle[data-stage="mirror"] { --stage-art: url("/battle/mirror.webp?v=2"); --stage-base: url("/battle/mirror-base.webp?v=1"); }
+#battle[data-stage="throne"] { --stage-art: url("/battle/throne.webp?v=2"); --stage-base: url("/battle/throne-base.webp?v=1"); }
+/* арены боссов в Испытаниях (app.js: bossStageOf) */
+#battle[data-stage="boss-doflamingo"] { --stage-art: url("/battle/boss-doflamingo.webp?v=4"); --stage-base: url("/battle/boss-doflamingo-base.webp?v=4"); }
+#battle[data-stage="boss-itachi"] { --stage-art: url("/battle/boss-itachi.webp?v=4"); --stage-base: url("/battle/boss-itachi-base.webp?v=4"); }
+#battle[data-stage="boss-aizen"] { --stage-art: url("/battle/boss-aizen.webp?v=4"); --stage-base: url("/battle/boss-aizen-base.webp?v=4"); }
+#battle[data-stage="boss-sukuna"] { --stage-art: url("/battle/boss-sukuna.webp?v=4"); --stage-base: url("/battle/boss-sukuna-base.webp?v=4"); }
+#battle[data-stage="boss-muzan"] { --stage-art: url("/battle/boss-muzan.webp?v=4"); --stage-base: url("/battle/boss-muzan-base.webp?v=4"); }
+#battle[data-stage="boss-eren"] { --stage-art: url("/battle/boss-eren.webp?v=4"); --stage-base: url("/battle/boss-eren-base.webp?v=4"); }
+#battle[data-stage="boss-aki"] { --stage-art: url("/battle/boss-aki.webp?v=4"); --stage-base: url("/battle/boss-aki-base.webp?v=4"); }
+#battle[data-stage="boss-garou"] { --stage-art: url("/battle/boss-garou.webp?v=4"); --stage-base: url("/battle/boss-garou-base.webp?v=4"); }
+#battle[data-stage="boss-zeref"] { --stage-art: url("/battle/boss-zeref.webp?v=4"); --stage-base: url("/battle/boss-zeref-base.webp?v=4"); }
+/* Тарталья (04.12.2026): Золотая палата — картинка во весь кадр, ролика пока нет (fx.js STILL_STAGES) */
+#battle[data-stage="boss-tartaglia"] { --stage-art: url("/battle/boss-tartaglia.webp?v=4"); --stage-base: url("/battle/boss-tartaglia-base.webp?v=4"); }
+/* Бездна (04.12.2026): залы отрядов этажей I–II и III–IV (app.js ABYSS_STAGES; как нарисованы — tools/prompts/abyss-art.md).
+   Одни картинки, без ролика, во весь кадр: в правиле «шире сцены на 21%» ниже они среди исключений, как арена Тартальи */
+#battle[data-stage="abyss-isle"] { --stage-art: url("/battle/abyss-isle.webp?v=1"); --stage-base: url("/battle/abyss-isle-base.webp?v=1"); }
+#battle[data-stage="abyss-pit"] { --stage-art: url("/battle/abyss-pit.webp?v=2"); --stage-base: url("/battle/abyss-pit-base.webp?v=1"); }
+#battle[data-stage]::before { background-image: var(--stage-art) !important; }
+/* живая арена (fx.js: stageLoop): ролик лежит ровно на картинке сцены — та же площадь, тот же верхний край; рисуется
+   после неё и до затемнения #battle::after, поэтому вид тот же, что у картинки, только с движением */
+#battle > .stage-video { object-position: 50% 0; }
+#battle:not([data-stage]) > .stage-video { display: none; }
+/* 16.11.2026, хозяин игры: «лево статика и двигается отдельно». Ролики арен сняты Kling с середины картинки 9:16 (заявка
+   --region 0.078125…0.921875 картинки 2:3), а по краям ролика — неподвижная картинка: на экране шире 9:16 (окно на компьютере,
+   планшет) край было видно, и цветы на стыке «разъезжались». У таких арен картинка и ролик шире сцены на 21% (по 10,5% с
+   каждой стороны — 18,5% и запас на переходную полосу; cover считается от этой ширины): неподвижные полосы всегда за краем. На телефоне (уже 9:16) кадр не меняется —
+   картинку и так режет высота. Ролики на весь кадр (Гароу, Сукуна, Дофламинго, Аки — переснятые 15.11) — без этого, и арены
+   Тартальи и Бездны (одни картинки, без ролика), и арена рейда (ролик на весь кадр). */
+#battle[data-stage]:not([data-stage="boss-garou"], [data-stage="boss-sukuna"], [data-stage="boss-doflamingo"], [data-stage="boss-aki"], [data-stage="boss-tartaglia"], [data-stage="inferno"], [data-stage="abyss-isle"], [data-stage="abyss-pit"], [data-stage="raid"])::before { left: -10.5%; right: -10.5%; }
+#battle[data-stage]:not([data-stage="boss-garou"], [data-stage="boss-sukuna"], [data-stage="boss-doflamingo"], [data-stage="boss-aki"], [data-stage="boss-tartaglia"], [data-stage="inferno"], [data-stage="abyss-isle"], [data-stage="abyss-pit"], [data-stage="raid"]) > .stage-video { left: -10.5%; right: auto; width: 121%; }
+#battle[data-stage]::after { background: linear-gradient(180deg, #120e1dd9, #1b122626 24%, #1b122626 70%, #120e1de6), radial-gradient(ellipse at center, transparent 50%, #120e1d66); }
+#battle[data-stage] .b-scene .isl-rays, #battle[data-stage] .b-scene .isl-fog, #battle[data-stage] .b-scene .island-motes { display: none; }
+#battle[data-stage] .unit .pod, .lite #battle[data-stage] .unit .pod { display: block; top: auto; bottom: -12px; left: -14%; right: -14%; height: auto; aspect-ratio: 4 / 1; border-radius: 0;
+  background: var(--stage-base) no-repeat 50% 100% / 100% auto !important; }
+#battle[data-stage] .unit.empty .pod { display: none; }
+/* цифра здоровья лежит на подиуме (облако, мрамор, песок, лепестки) — на тёмной плашке, иначе на светлом её не прочесть
+   («тут цифры почти не читаются», 10.11.2026) */
+#battle[data-stage] .hpn { display: table; margin: 2px auto 0; padding: 0 7px; border-radius: 8px; background: #160b2ad9; box-shadow: 0 0 0 1px #ffffff1f;
+  color: #fff; font-size: 11px; line-height: 15px; text-shadow: none; }
+/* эмоция бота на конец боя — над окном итога (app.js: emoShow over) */
+#emo-over { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+
+/* ---------- манга-набор эффектов боя (11.11.2026, battle-fx.js: «сочно и детализированно, не деревянно») ----------
+   Картинки эффектов рисует battle-fx.js (plan), здесь — то, что из текста и блоков: вспышка экрана, цифры, подпись
+   «Ослепительно!», баннер хода, молния Бунтарки, трещины ухода. Двигаются только transform и opacity. */
+.bfx-flash { position: absolute; inset: 0; background: #fff; pointer-events: none; }
+.bfx { --ink8: 2px 0 #160b2a, -2px 0 #160b2a, 0 2px #160b2a, 0 -2px #160b2a, 1.5px 1.5px #160b2a, -1.5px 1.5px #160b2a, 1.5px -1.5px #160b2a, -1.5px -1.5px #160b2a; }
+/* цифры — как в манге: светлые, в контуре тушью, с цветной «печатной» кромкой снизу (у .aura свой вид в theme.css) */
+#battle .bfx-num.dmg, #battle .bfx-num.heal, #battle .bfx-num.shield, #battle .bfx-num.stun, #battle .bfx-num.info {
+  text-shadow: var(--ink8), 0 4.5px 0 var(--lip), 2px 6px 0 #160b2a, -2px 6px 0 #160b2a, 0 6.5px 0 #160b2a; }
+#battle .bfx-num.dmg { --lip: #e0389a; font-size: 28px; color: #fff; }
+#battle .bfx-num.dmg.big { --lip: #ff7a1a; font-size: 40px; color: #ffe45c; }
+#battle .bfx-num.heal { --lip: #1fa672; font-size: 26px; color: #dcfff0; }
+#battle .bfx-num.shield { --lip: #b0389a; font-size: 18px; color: #ffeefc; }
+#battle .bfx-num.stun { --lip: #7a45d0; font-size: 17px; color: #f4ebff; }
+#battle .bfx-num.info { --lip: #b01030; font-size: 17px; color: #ffeef0; }
+.lite #battle .bfx-num.dmg, .lite #battle .bfx-num.heal, .lite #battle .bfx-num.shield, .lite #battle .bfx-num.stun, .lite #battle .bfx-num.info {
+  text-shadow: 1.5px 1.5px 0 #160b2a, -1.5px 1.5px 0 #160b2a, 1.5px -1.5px 0 #160b2a, -1.5px -1.5px 0 #160b2a, 0 3.5px 0 var(--lip); }
+/* «Ослепительно!» — табличка-штамп: жёлтая, в контуре тушью, с печатной тенью */
+#battle .bfx-label.crit { padding: 5px 11px 6px; border-radius: 4px; font-size: 14px; letter-spacing: .03em; color: #160b2a; background: #ffe45c;
+  box-shadow: 0 0 0 2.5px #160b2a, 3px 4px 0 2.5px #160b2a; }
+/* баннер хода: косая плашка в контуре тушью, внутри бегут линии скорости, текст — штампом */
+#battle .bfx-turn { min-width: 64vw; padding: 9px 40px 10px; background: none; }
+#battle .bfx-turn .tb-bar { position: absolute; inset: 0; overflow: hidden; transform: skewX(-16deg); background: #d54bf0;
+  box-shadow: 0 0 0 3px #160b2a, 4px 6px 0 3px #160b2a; }
+#battle .bfx-turn.opp .tb-bar { background: #4a34b8; }
+#battle .bfx-turn .tb-bar::before { content: ''; position: absolute; inset: 0 0 auto; height: 34%; background: #ffffff2e; }
+#battle .bfx-turn .tb-lines { position: absolute; left: 0; top: 0; width: 300%; height: 100%; background-size: auto 100%; background-repeat: repeat-x; opacity: .8; }
+#battle .bfx-turn.opp .tb-lines { left: auto; right: 0; }
+#battle .bfx-turn b, #battle .bfx-turn small { position: relative; }
+#battle .bfx-turn b { font-size: 21px; letter-spacing: .03em; color: #fff; text-shadow: var(--ink8), 0 4px 0 #160b2a; }
+#battle .bfx-turn small { margin-top: 5px; color: #fff3c9; text-shadow: 1px 1px 0 #160b2a, -1px 1px 0 #160b2a, 1px -1px 0 #160b2a, -1px -1px 0 #160b2a; }
+/* молния Бунтарки: контур тушью, цвет, белая середина; .f — ветки потоньше */
+.bfx-svg .bi { stroke: #160b2a; stroke-width: 12; }
+.bfx-svg .bg { stroke: #b77bff; stroke-width: 7.5; }
+.bfx-svg .bc { stroke: #fff; stroke-width: 3; }
+.bfx-svg .bi.f { stroke-width: 8; }
+.bfx-svg .bg.f { stroke-width: 4.5; }
+.bfx-svg .bc.f { stroke-width: 1.8; }
+/* нотный стан Музы: лента к союзнице */
+.bfx-svg .ni { stroke: #160b2a; stroke-width: 7; }
+.bfx-svg .nk { stroke: #7cf0c4; stroke-width: 3.6; }
+
+/* анимации способностей (battle-abilities.js): затемнение арены у больших Mythic — один слой за картами, только
+   прозрачность; урон от яда — зелёной цифрой */
+.bfx-dim { position: absolute; inset: 0; background: #0a0418; pointer-events: none; }
+/* каноничные приёмы Mythic (battle-own.js): окно — в нём картинка «прорисовывается» вдоль себя (окно едет, картинка
+   стоит) и стоит ударный кадр арены; двигаются только transform и opacity */
+.bfx-w { display: block; position: absolute; left: 0; top: 0; overflow: hidden; pointer-events: none; }
+#battle .bfx-num.poison { --lip: #2f7a14; font-size: 24px; color: #e8ffd2; text-shadow: var(--ink8), 0 4.5px 0 var(--lip), 2px 6px 0 #160b2a, -2px 6px 0 #160b2a, 0 6.5px 0 #160b2a; }
+.lite #battle .bfx-num.poison { text-shadow: 1.5px 1.5px 0 #160b2a, -1.5px 1.5px 0 #160b2a, 1.5px -1.5px 0 #160b2a, -1.5px -1.5px 0 #160b2a, 0 3.5px 0 var(--lip); }
+/* «Ва-банк»: плата своей Харизмой — тускло-малиновое число, падает вниз (battle-abilities.js numberDown) */
+#battle .bfx-num.ux-ab-self { --lip: #7a1030; font-size: 22px; color: #ffc2d1; text-shadow: var(--ink8), 0 4.5px 0 var(--lip), 2px 6px 0 #160b2a, -2px 6px 0 #160b2a, 0 6.5px 0 #160b2a; }
+.lite #battle .bfx-num.ux-ab-self { text-shadow: 1.5px 1.5px 0 #160b2a, -1.5px 1.5px 0 #160b2a, 1.5px -1.5px 0 #160b2a, -1.5px -1.5px 0 #160b2a, 0 3.5px 0 var(--lip); }
+
+/* ARENA27: арены и подиумы островов 9–13 нарисованы заново (26.11.2026, хозяин игры: «Арены 9–13 тоже» — вслед за новыми
+   картинками островов, tools/prompts/islands-2026-11-26.md): свои версии картинок поверх строк выше (их не трогаем); те же
+   версии — STAGE_V в app.js stageLoad, сверяет test/arenas-9-13.test.js. Номера только растут и меняются после того, как
+   легла картинка: под ?v=3 / ?v=2 в день рисования отдавались прежние; ?v=5 у четырёх арен (у трона ещё и ?v=6) и ?v=4 у подиумов
+   Атлантиды и трона — второй заход (у первых пол начинался слишком низко, и соперницы стояли в лаве, на деревьях, над морем). Арены нарисованы во весь кадр и без
+   роликов, поэтому, как Инферно, — без правила «шире сцены на 21%» ни у картинки, ни у будущего ролика. Правило нужно
+   аренам, чьи ролики сняты с середины картинки 9:16; снимут такие — убрать ниже строки с left: 0, а Инферно (он в
+   исключениях правила) дать здесь left: -10.5% / right: -10.5% у ::before и left: -10.5% / width: 121% у ролика, как в
+   правиле. Строки версий не трогать. */
+#battle[data-stage="inferno"] { --stage-art: url("/battle/inferno.webp?v=5"); --stage-base: url("/battle/inferno-base.webp?v=3"); }
+#battle[data-stage="atlantis"] { --stage-art: url("/battle/atlantis.webp?v=4"); --stage-base: url("/battle/atlantis-base.webp?v=4"); }
+#battle[data-stage="dragon"] { --stage-art: url("/battle/dragon.webp?v=5"); --stage-base: url("/battle/dragon-base.webp?v=3"); }
+#battle[data-stage="mirror"] { --stage-art: url("/battle/mirror.webp?v=5"); --stage-base: url("/battle/mirror-base.webp?v=3"); }
+#battle[data-stage="throne"] { --stage-art: url("/battle/throne.webp?v=6"); --stage-base: url("/battle/throne-base.webp?v=4"); }
+#battle[data-stage][data-stage="atlantis"]::before, #battle[data-stage][data-stage="dragon"]::before,
+#battle[data-stage][data-stage="mirror"]::before, #battle[data-stage][data-stage="throne"]::before { left: 0; right: 0; }
+#battle[data-stage][data-stage="atlantis"] > .stage-video, #battle[data-stage][data-stage="dragon"] > .stage-video,
+#battle[data-stage][data-stage="mirror"] > .stage-video, #battle[data-stage][data-stage="throne"] > .stage-video { left: 0; right: 0; width: 100%; }

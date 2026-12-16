@@ -1,0 +1,34 @@
+{
+  "name": "tg-cards",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Карточная игра-мини-приложение для Telegram: сбор тянок, осколки, пошаговые бои",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server/index.js",
+    "sim": "node --disable-warning=ExperimentalWarning tools/simulate.js",
+    "sim:week": "node --disable-warning=ExperimentalWarning tools/sim-week.js 7 1 upgrade",
+    "sim:trials": "node --disable-warning=ExperimentalWarning tools/simulate-trials.js",
+    "sim:duo": "node --disable-warning=ExperimentalWarning tools/sim-duo.js",
+    "sim:draft": "node --disable-warning=ExperimentalWarning tools/sim-draft.js",
+    "sim:slip": "node --disable-warning=ExperimentalWarning tools/sim-slip.js",
+    "sim:items": "node --disable-warning=ExperimentalWarning tools/sim-items.js",
+    "sim:abil": "node --disable-warning=ExperimentalWarning tools/sim-abilities.js",
+    "sim:gwar": "node --disable-warning=ExperimentalWarning tools/sim-guild-war.js",
+    "sim:abyss": "node --disable-warning=ExperimentalWarning tools/sim-abyss.js",
+    "trials:100": "node --disable-warning=ExperimentalWarning tools/trials-100.js",
+    "guildwar:run": "node --disable-warning=ExperimentalWarning tools/guild-war-run.js",
+    "guild:month": "node --disable-warning=ExperimentalWarning tools/guild-month.js",
+    "guild:month:batch": "node --disable-warning=ExperimentalWarning tools/guild-month-batch.js",
+    "guild:month:report": "node --disable-warning=ExperimentalWarning tools/guild-month-report.js",
+    "balance": "node --disable-warning=ExperimentalWarning tools/balance.js",
+    "balance:whatif": "node --disable-warning=ExperimentalWarning tools/balance-whatif.js",
+    "balance:skills": "node --disable-warning=ExperimentalWarning tools/balance-skills.js",
+    "balance:field": "node --disable-warning=ExperimentalWarning tools/balance-field.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

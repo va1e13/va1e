@@ -1,0 +1,12 @@
+[Unit]
+Description=UWU — копия базы игроков
+
+[Service]
+Type=oneshot
+User=uwu
+Nice=19
+# .backup — целая копия даже на работающей базе; сжимается gzip (база — JSON и SQL-страницы, в 5–8 раз меньше) и
+# хранится 14 дней. Без сжатия 14 копий базы после наплыва игроков (1–2 ГБ) заняли бы 14–28 ГБ из 24 свободных
+# (24.11.2026, нагрузочная проверка). Восстановить: gunzip -k game-<дата>.db.gz. Прежние несжатые копии (*.db)
+# удаляются так же через 14 дней.
+ExecStart=/bin/sh -c 'f=/opt/uwu/backups/game-$(date +%%F).db && sqlite3 /opt/uwu/app/data/game.db ".backup $f" && gzip -f "$f" && find /opt/uwu/backups -name "game-*.db*" -mtime +14 -delete'

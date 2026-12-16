@@ -1,0 +1,18 @@
+[
+  {"src": "islands/rookie.webp", "what": "a small green island: a stone path with lanterns leading up to a wooden pavilion under a blossoming tree, the sea and the setting sun behind",
+   "recolor": "fresh green grass and moss, grey and beige stone path, warm brown wood and a vermilion-red roof on the pavilion, warm yellow lantern light, pink and white flowers as small accents, a deep blue-teal sea, a golden-orange sunset sky near the horizon fading to soft clear blue at the top"},
+  {"src": "islands/beach.webp", "what": "a tropical beach bay at sunset with palm trees, a wooden pier, a beach hut and hibiscus flowers in the foreground",
+   "recolor": "turquoise and teal sea with white foam, warm light-beige sand, green palm leaves with brown trunks, warm brown wood on the pier and the hut, red and pink hibiscus flowers with green leaves, a golden sun on the horizon in a peach-orange glow, the sky fading to clear blue at the top"},
+  {"src": "islands/neon.webp", "what": "a futuristic neon city across the water at night, a promenade with a railing and lanterns, a full moon",
+   "recolor": "a deep navy-blue night sky with a pale cream moon, buildings in dark blue and steel grey, city lights and neon signs in cyan, teal, warm amber and yellow with only a few magenta signs, their coloured reflections in dark blue water, warm orange lantern light on the promenade, pink blossoms as a small accent"},
+  {"src": "islands/sakura.webp", "what": "a shrine with a red torii gate and stone stairs under blooming cherry trees at night, a full moon, a small bridge and a stream",
+   "recolor": "soft pink and white cherry blossoms, a vermilion-red torii gate and red shrine details, dark green pines and moss, grey stone stairs and rocks, warm yellow-orange lantern light, a deep blue night sky with a pale yellow moon, dark blue water"},
+  {"src": "islands/ice.webp", "what": "an ice crystal palace on a frozen lake under the northern lights, snowy mountains around",
+   "recolor": "white snow and pale blue ice, a palace of cyan and light-blue crystal, green and teal aurora in a deep blue night sky, blue-grey mountains, icy blue reflections in the frozen lake"},
+  {"src": "islands/oasis.webp", "what": "a desert oasis: a pond with palm trees and a domed pavilion between sand dunes and rocky cliffs",
+   "recolor": "golden-yellow and orange sand dunes, red-brown sandstone cliffs, green palm trees and bushes, a turquoise-blue pond, a sandstone pavilion with a teal dome, pink flowers as small accents, a warm sunset sky in orange and gold near the horizon fading to blue at the top"},
+  {"src": "islands/sky.webp", "what": "floating islands above the clouds with a white castle, an arched stone bridge and waterfalls",
+   "recolor": "a bright clear blue sky with white clouds, green grass and trees on the floating islands, brown and grey rock under them, white marble buildings with gold details, white and light-blue waterfalls, warm golden sunlight, one pink blossoming tree as an accent"},
+  {"src": "islands/olympus.webp", "what": "a white marble temple with columns and statues at the top of a grand staircase, roses around",
+   "recolor": "white and cream marble, gold ornaments, green foliage, red and pink roses, light-blue water, warm golden light rays, a sky in gold and peach near the horizon fading to clear blue at the top"}
+]

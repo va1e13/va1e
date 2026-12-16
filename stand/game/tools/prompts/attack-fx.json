@@ -1,0 +1,34 @@
+[
+ {
+  "src": "visuals/attack-bold.webp",
+  "fresh": true,
+  "kind": "alpha",
+  "ratio": [
+   1,
+   1
+  ],
+  "margin": 0.02,
+  "noun": "battle effect sprite",
+  "style_ref": "visuals/attack-cute.webp",
+  "style_note": "The attached image is ONLY a drawing-style reference (a battle effect from the same game): copy its ink line art, screentone shading and flat colours exactly, but draw a new subject.",
+  "what": "a bold crimson lipstick kiss mark - the print of full, slightly parted lips like a blown kiss: flat crimson lips with a few natural lip-print gaps, a deeper red shadow drawn with screentone on the lower lip, one small white glint - an action effect only, no speed lines, no face, no character, no heart",
+  "palette": "crimson #ff3d6e and deep red #b0103a, pale pink #ffd0d8 for highlights, no purple",
+  "note": "10.11.2026: поцелуй вместо красного росчерка (выбран из четырёх вариантов: поцелуй, роза, молния, помада). В бою летит не поворачиваясь (waveBold), поэтому штрихов скорости на картинке быть не должно - у первого варианта они стёрты вручную. Спрайт в игре 384x289."
+ },
+ {
+  "src": "visuals/attack-elegant.webp",
+  "fresh": true,
+  "kind": "alpha",
+  "ratio": [
+   1,
+   1
+  ],
+  "margin": 0.02,
+  "noun": "battle effect sprite",
+  "style_ref": "visuals/attack-cute.webp",
+  "style_note": "The attached image is ONLY a drawing-style reference (a battle effect from the same game): copy its ink line art, screentone shading and flat colours exactly, but draw a new subject.",
+  "what": "an elegant golden butterfly seen exactly from above, its body horizontal with the head pointing to the right, both pairs of wings spread wide up and down: graceful wings with a simple pattern in two shades of gold and cream spots, a slim dark body with two curled antennae pointing right - the butterfly alone, an action effect only, no ribbon, no sparkles, no motion lines, no character, no flowers",
+  "palette": "warm gold #f7c96c and deep gold #c9892a, pale cream #fff3d6 for highlights, no purple",
+  "note": "10.11.2026: бабочка вместо золотой ленты (выбрана из четырёх вариантов: веер, бабочка, полумесяц, перо). В бою летит головой вперёд и машет крыльями - сжатием поперёк туловища (waveElegant), поэтому голова на картинке справа, туловище горизонтально, шлейфа нет (ленту и искры рисует код). Первый вариант был нарисован в три четверти с лентой: лента вырезана, картинка повёрнута на 55 градусов. Спрайт в игре 345x384, пропорции заданы в waveElegant (104x116)."
+ }
+]

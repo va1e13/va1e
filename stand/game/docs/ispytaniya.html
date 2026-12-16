@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Испытания — как будет</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#07070C; --surface:#12121C; --surface-2:#1B1B28; --line:#262636; --line-2:#3A3A50;
+  --fg:#F5F3FA; --muted:#A3A0B6; --faint:#6A6780;
+  --pink:#FF2E88; --cyan:#3FE0FF; --amber:#FFC53D;
+  --red:#ff4a5c; --blood:#b0001e; --ink:#160b2a;
+  --display:"Unbounded","Golos Text",system-ui,sans-serif;
+  --body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  /* игра: фиолетовая манга */
+  --g-bg:#1a0f2e; --g-panel:#26163f; --g-ink:#0d0618; --g-text:#f3e9ff; --g-muted:#bba6dc; --g-acc:#c98bff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1100px 620px at 88% -8%,rgba(255,46,136,.12),transparent 62%),radial-gradient(900px 520px at -8% 14%,rgba(63,224,255,.07),transparent 60%),var(--bg);
+  color:var(--fg);font:15px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 80px}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.05;font-weight:800}
+h2{font-size:clamp(20px,3.4vw,28px);font-weight:700;margin:56px 0 10px}
+h3{font-size:16px;font-weight:700;margin:18px 0 8px}
+p{margin:8px 0;color:var(--fg)}
+a{color:var(--cyan)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.kick{font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--pink)}
+.split{text-shadow:-2px 0 rgba(255,46,136,.75),2px 0 rgba(63,224,255,.75)}
+.hero{padding:56px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.chip{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px}
+.chip b{color:var(--pink)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:12px}
+td.n{font-family:var(--mono);text-align:right}
+th.n{text-align:right}
+td.hl{color:#ff8a96}
+.tblwrap{overflow-x:auto}
+ul{margin:6px 0 6px 18px;padding:0}
+li{margin:4px 0}
+code{font-family:var(--mono);font-size:13px;background:var(--surface-2);padding:1px 5px;border-radius:5px}
+
+/* ---- королевы ---- */
+.queens{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:flex-start}
+.q .gcard{width:62px}
+.q .day{font:700 11px var(--mono);color:var(--pink);letter-spacing:.06em}
+.q h3{margin:2px 0 1px;font-size:15px}
+.q .meta{font-size:12px;color:var(--muted)}
+.q .mv{font-size:13px;margin-top:7px;line-height:1.45}
+.q .rule{display:inline-block;margin-top:7px;font-size:12px;border:1px solid var(--line-2);border-radius:999px;padding:2px 9px;background:var(--surface-2)}
+.q .tip{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.45}
+
+/* ---- телефоны (макеты игры) ---- */
+.phones{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0;align-items:flex-start}
+.phone{width:250px;flex:none}
+.phone .cap{font-size:13px;color:var(--muted);margin:0 0 8px;min-height:40px}
+.scr{background:var(--g-bg);border:3px solid #000;border-radius:26px;padding:12px 11px 14px;color:var(--g-text);font-size:12px;line-height:1.35;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.gcard{position:relative;width:86px;flex:none;aspect-ratio:2/3;border-radius:9px;overflow:hidden;border:3px solid var(--rc,#FF2E88);box-shadow:0 0 0 2px var(--g-ink)}
+.gcard .art{position:absolute;inset:0;display:grid;place-items:center;font:800 22px var(--display);color:rgba(255,255,255,.4)}
+.gcard .nm{position:absolute;left:4px;bottom:3px;font:700 9px var(--body);color:#fff;text-shadow:0 1px 2px #000}
+.gcard.mythic{--rc:#FF2E88;border-image:linear-gradient(160deg,#FF2E88,#3FE0FF) 1}
+.gcard.leg{--rc:#FFC53D}
+.gcard .crown{position:absolute;left:50%;top:2px;transform:translateX(-50%)}
+.chipsg{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.gchip{background:#33204f;border:1.5px solid var(--g-ink);border-radius:6px;padding:2px 6px;font-size:10px}
+.gchip.hot{background:#4a0f2c;color:#ffb3d4}
+.pn{background:var(--g-panel);border:2px solid var(--g-ink);border-radius:10px;padding:9px 10px;box-shadow:3px 4px 0 var(--g-ink);margin-top:9px}
+.pn.red{background:#3b0c18}
+.pn.dim{opacity:.75}
+.pn b{font-family:var(--display);font-weight:700;font-size:12px}
+.lb{font-size:10.5px;color:var(--g-muted)}
+.bar{height:8px;border-radius:5px;background:#3a2560;overflow:hidden;margin:6px 0;border:1.5px solid var(--g-ink)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#FF2E88,#ff7ae6)}
+.gbtn{display:block;width:100%;margin-top:8px;padding:8px 6px;border-radius:9px;border:2px solid var(--g-ink);font:700 11.5px var(--display);text-align:center;box-shadow:2px 3px 0 var(--g-ink);background:#3a2560;color:var(--g-text)}
+.gbtn.pri{background:var(--g-acc);color:var(--g-ink)}
+.gbtn small{display:block;font:500 10px var(--body);opacity:.85;margin-top:2px}
+.pips{display:inline-flex;gap:1px;vertical-align:-3px}
+.week{display:flex;justify-content:space-between;margin:9px 0 2px}
+.week span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;color:var(--g-muted)}
+.week i{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font:700 9px var(--display);font-style:normal;color:#fff;border:2px solid var(--g-ink)}
+.week span.on{color:var(--g-text);font-weight:700}
+.week span.on i{box-shadow:0 0 0 2px var(--g-acc)}
+.srow{display:flex;align-items:center;gap:7px;padding:6px 7px;border:2px solid var(--g-ink);border-radius:9px;background:#2c1b47;margin-top:6px}
+.srow .num{font:800 12px var(--display);width:24px;text-align:center;flex:none}
+.srow .inf{flex:1;min-width:0;font-size:10.5px}
+.srow .inf .lb{display:block;margin-top:1px}
+.srow .go{padding:5px 7px;border-radius:8px;border:2px solid var(--g-ink);background:var(--g-acc);color:var(--g-ink);font:700 9.5px var(--display);box-shadow:2px 2px 0 var(--g-ink);white-space:nowrap}
+.srow.done{opacity:.65}
+.srow.lock{opacity:.5}
+.ok2{color:#5ef0a8}.bad{color:#ff7b8a}
+.rw{display:inline-flex;align-items:center;gap:2px;margin-right:5px}
+.qbar{display:flex;align-items:center;gap:5px}
+.qbar .nm2{font:700 11px var(--display)}
+.qbar .bar{flex:1;margin:0}
+.podium{display:flex;justify-content:center;gap:6px;margin:8px 0 4px;align-items:flex-end}
+.podium .gcard{width:54px;border-width:2px}
+.podium .gcard.q2{width:68px}
+.hp{height:4px;background:#3a2560;border-radius:3px;overflow:hidden;margin-top:3px;border:1px solid var(--g-ink)}
+.hp i{display:block;height:100%;background:#5ef0a8}
+.hp.qh i{background:linear-gradient(90deg,#FF2E88,#ff7ae6)}
+.turnline{text-align:center;font:700 9.5px var(--mono);color:var(--g-muted);margin:4px 0}
+.enpips{display:flex;gap:3px;justify-content:center;margin:6px 0}
+.enpips i{width:11px;height:11px;border-radius:50%;background:var(--g-acc);border:1.5px solid var(--g-ink)}
+.enpips i.off{background:#3a2560}
+.acts{display:flex;gap:4px}
+.acts span{flex:1;text-align:center;padding:6px 2px;border-radius:8px;border:2px solid var(--g-ink);background:#3a2560;font:700 9px var(--display);box-shadow:2px 2px 0 var(--g-ink)}
+.acts span small{display:block;font:500 8.5px var(--body);opacity:.8}
+.rwrow{display:flex;justify-content:center;gap:8px;margin:10px 0 2px}
+.rwbox{background:var(--g-panel);border:2px solid var(--g-ink);border-radius:9px;padding:6px 8px;text-align:center;box-shadow:2px 3px 0 var(--g-ink);min-width:52px}
+.rwbox b{display:block;font:800 12px var(--display);margin-top:2px}
+.rwbox span{font-size:9px;color:var(--g-muted)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="es" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b7a"/><stop offset=".5" stop-color="#b0001e"/><stop offset="1" stop-color="#1a0007"/></linearGradient>
+    <symbol id="ess" viewBox="0 0 24 24"><path fill="url(#es)" stroke="#160b2a" stroke-width="1.8" stroke-linejoin="round" paint-order="stroke" d="M12 1.5l6.5 7L12 22.5 5.5 8.5z"/><path fill="#fff" fill-opacity=".55" d="M12 1.5L8.4 8.5H12z"/><path fill="#000" fill-opacity=".3" d="M18.5 8.5L12 22.5V8.5z"/></symbol>
+    <symbol id="spk" viewBox="0 0 24 24"><path fill="#FFC53D" stroke="#160b2a" stroke-width="1.8" stroke-linejoin="round" paint-order="stroke" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></symbol>
+    <symbol id="shd" viewBox="0 0 24 24"><path stroke="#160b2a" stroke-width="1.8" stroke-linejoin="round" paint-order="stroke" d="M9 2h6l4 7-7 13L5 9z"/><path fill="#fff" fill-opacity=".5" d="M9 2h3L9.5 9H5z"/></symbol>
+    <symbol id="bolt" viewBox="0 0 24 24"><path stroke="#160b2a" stroke-width="1.8" stroke-linejoin="round" paint-order="stroke" d="M13.5 1.5L4 13.5h6.5L9 22.5l10-12.5h-6.6z"/></symbol>
+    <symbol id="crown" viewBox="0 0 24 24"><path fill="#FFC53D" stroke="#160b2a" stroke-width="1.7" stroke-linejoin="round" paint-order="stroke" d="M3 8l4.6 4.2L12 4l4.4 8.2L21 8l-2 11H5z"/><path fill="#fff" fill-opacity=".45" d="M5 19h14l.4-2H4.6z"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="kick">UWU · фаза 3 · спецификация</div>
+    <h1 class="split" style="margin-top:14px">Испытания</h1>
+    <p style="max-width:700px;margin:12px 0 0;padding:10px 14px;border-radius:12px;background:rgba(255,197,61,.1);border:1px solid rgba(255,197,61,.45)"><b>09.11.2026:</b> королев заменили боссы-злодеи — по одному на верс, сменяются каждый день по кругу; у каждого свой приём, тянки его верса бьют его на +25%, на V ступени — осколок Mythic его верса. Список, приёмы и баланс — <code>BOSSES</code> в server/config.js и README («Боссы Испытаний»). Ниже — исходный план с королевами: ступени, энергия и награды остались те же.</p>
+    <p class="muted" style="max-width:700px;margin-top:14px">Бои помимо арены. На каждый день недели — своя королева подиума: одна карта против твоей пятёрки, со своими характеристиками, навыками и правилом боя. Пять ступеней сложности и три победы в день. За победу дают эссенцию для <a href="preobrazhenie.html">Преображения</a>, немного искр и осколки. На высшей ступени раз в неделю можно получить осколок самой королевы.</p>
+    <div class="chips">
+      <span class="chip">энергия: <b>3 победы в день</b></span>
+      <span class="chip">королевы: <b>7, по дню недели</b></span>
+      <span class="chip">ступени: <b>I–V</b></span>
+      <span class="chip">награда: <b>эссенция, искры, осколки</b></span>
+      <span class="chip">трофеи: <b>не меняются</b></span>
+    </div>
+  </header>
+
+  <h2>Правила</h2>
+  <div class="cols">
+    <div class="box">
+      <h3>Энергия</h3>
+      <ul>
+        <li>3 в день. Новая приходит в 00:00 МСК, как и лимиты наград.</li>
+        <li>Энергия тратится только на победу. После поражения можно попробовать снова или взять ступень ниже.</li>
+        <li>Испытания открываются после обучения, с острова «Пляжный»: к этому времени игроку есть из кого собрать команду.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Бой</h3>
+      <ul>
+        <li>Твоя команда из 5 тянок против одной королевы. Она стоит в центре подиума, крупнее остальных, и с него не уходит.</li>
+        <li>У неё свои характеристики (уровень ступени, большая Харизма) и навыки: «Позировать», навык её роли и фирменный приём по расписанию. Она действует, пока хватает её Вдохновения, — несколько раз за ход.</li>
+        <li>Победа — когда у королевы кончилась Харизма.</li>
+        <li>Жюри здесь не судит. Если не успела за 8 своих ходов или выбыли все твои тянки, «Королева удержала корону».</li>
+        <li>Смущение отнимает у королевы одно действие (−1 Вдохновение), а в ход её приёма — срывает приём. Целый ход она из-за него не пропускает: иначе две Бунтарки держали бы её без действий весь бой.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Ступени</h3>
+      <ul>
+        <li>У каждой королевы ступени I–V. Чем выше ступень, тем выше её уровень и Харизма.</li>
+        <li>Первая победа на ступени, у любой королевы, открывает следующую.</li>
+        <li>Каждый день можно выбрать любую открытую ступень.</li>
+        <li>Ступень V рассчитана на преображённые карты.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Королевы недели</h2>
+  <p class="muted">У каждой королевы свой приём — что она делает сама — и правило, которое действует на весь бой. Под ними совет проводницы. Он же показывается на экране перед боем.</p>
+  <div class="queens">
+    <div class="q"><div class="gcard leg"><div class="art" style="background:linear-gradient(160deg,#ffc58a,#f08a24 55%,#2a1206)">Ц</div></div>
+      <div><div class="day">ПОНЕДЕЛЬНИК</div><h3>Цунаде</h3><div class="meta">Наруто · Legendary · Икона</div>
+        <div class="mv"><b>Печать сотни</b> — раз в 3 хода лечит себя на 20% Харизмы.</div>
+        <span class="rule">Лечение ×2 — у обеих команд</span>
+        <div class="tip">Лечение ×2 работает и у тебя — возьми Музу.</div></div></div>
+    <div class="q"><div class="gcard mythic"><div class="art" style="background:linear-gradient(160deg,#a9b7d8,#5b6c8f 55%,#0e1220)">Й</div></div>
+      <div><div class="day">ВТОРНИК</div><h3>Йоруичи</h3><div class="meta">Блич · Mythic · Звезда</div>
+        <div class="mv"><b>Шунко</b> — раз в 3 хода +2 Вдохновения: бьёт чаще.</div>
+        <span class="rule">+1 Вдохновение каждый ход — обеим</span>
+        <div class="tip">Перед её Шунко — Икону со щитом: удары пойдут в неё.</div></div></div>
+    <div class="q"><div class="gcard mythic"><div class="art" style="background:linear-gradient(160deg,#a9a2ff,#5a4fcf 55%,#100c2a)">М</div></div>
+      <div><div class="day">СРЕДА</div><h3>Мэй Мэй</h3><div class="meta">Магическая битва · Mythic · Бунтарка</div>
+        <div class="mv"><b>Вороны</b> — раз в 2 хода вводит в Смущение случайную тянку на твоём подиуме.</div>
+        <span class="rule">Твои навыки дороже на 1 Вдохновение</span>
+        <div class="tip">Муза снимает Смущение.</div></div></div>
+    <div class="q"><div class="gcard mythic"><div class="art" style="background:linear-gradient(160deg,#ffb3d4,#2a9d8f 60%,#071a18)">М</div></div>
+      <div><div class="day">ЧЕТВЕРГ</div><h3>Мицури</h3><div class="meta">Клинок, рассекающий демонов · Mythic · Звезда</div>
+        <div class="mv"><b>Хлыст любви</b> — раз в 2 хода бьёт сразу двоих на твоём подиуме.</div>
+        <span class="rule">Только Милые</span>
+        <div class="tip">Хлыст бьёт двоих — раненых убирай в запас до её хода.</div></div></div>
+    <div class="q"><div class="gcard mythic"><div class="art" style="background:linear-gradient(160deg,#ff9a92,#d1453b 55%,#2a0806)">М</div></div>
+      <div><div class="day">ПЯТНИЦА</div><h3>Макима</h3><div class="meta">Человек-бензопила · Mythic · Бунтарка</div>
+        <div class="mv"><b>Поводок</b> — раз в 3 хода забирает у тебя 1 Вдохновение.</div>
+        <span class="rule">Без Mythic</span>
+        <div class="tip">Трать Вдохновение до её хода.</div></div></div>
+    <div class="q"><div class="gcard mythic"><div class="art" style="background:linear-gradient(160deg,#ffb09a,#e4573d 55%,#2a0a06)">Х</div></div>
+      <div><div class="day">СУББОТА</div><h3>Хэнкок</h3><div class="meta">Ван-Пис · Mythic · Звезда</div>
+        <div class="mv"><b>Любовная стрела</b> — раз в 3 хода бьёт весь твой подиум.</div>
+        <span class="rule">«Ослепительно» чаще: крит +15% обеим</span>
+        <div class="tip">Смущение за ход до стрелы её срывает.</div></div></div>
+    <div class="q"><div class="gcard mythic"><div class="art" style="background:linear-gradient(160deg,#ff9fb2,#b83a52 55%,#24060c)">Э</div></div>
+      <div><div class="day">ВОСКРЕСЕНЬЕ</div><h3>Эрза</h3><div class="meta">Хвост Феи · Mythic · Икона</div>
+        <div class="mv"><b>Смена доспехов</b> — раз в 2 хода меняет стиль: Дерзкая → Элегантная → Милая.</div>
+        <span class="rule">Только Дерзкие</span>
+        <div class="tip">Бей, пока она Милая: Дерзкие бьют Милых сильнее.</div></div></div>
+  </div>
+  <div class="box small">
+    <ul>
+      <li><b>Навыки королевы</b> — «Позировать» (1 Вдохновение), навык её роли (Звезда — мощный удар, Бунтарка — Смущение, Икона — щит) со своей перезарядкой и фирменный приём выше. На экране Испытаний они перечислены перед боем.</li>
+      <li><b>Состав королев — на сезон.</b> Во втором сезоне двух можно заменить, например, на Фубуки (Ванпанчмен) и Пик (Атака титанов). Новый верс сезона потом приводит свою королеву.</li>
+      <li><b>Королевами беру только героинь, которые взрослые и в каноне.</b></li>
+      <li><b>Правило «Только Милые / Дерзкие» или «Без Mythic».</b> Команда на Испытание берётся из <b>слотов команд</b>: в «Команде» пять сохранённых составов, основной (с короной) идёт на арену, остальные собирают под правила. На экране Испытаний слоты, которые не подходят под правило дня, серые. Если не подходит ни один, игра предлагает одной кнопкой собрать сильнейших из подходящих в свободный слот, а основная команда не меняется. Слот, взятый под правило, запоминается: в следующий раз с этим правилом он выбран сам. Если подходящих тянок меньше пяти, на эту ступень пока нельзя.</li>
+    </ul>
+  </div>
+
+  <h2>Ступени и награды</h2>
+  <div class="box tblwrap">
+    <table>
+      <tr><th>Ступень</th><th class="n">Королева: уровень · звёзды</th><th class="n">Харизма королевы</th><th class="n">Сила-ориентир</th><th class="n">Эссенция</th><th class="n">Искры</th><th>Осколок за победу</th></tr>
+      <tr><td><b>I</b></td><td class="n">5 · 1★</td><td class="n">×1,15</td><td class="n">900</td><td class="n hl">1</td><td class="n">20</td><td>Common её верса</td></tr>
+      <tr><td><b>II</b></td><td class="n">20 · 2★</td><td class="n">×2,75</td><td class="n">1 800</td><td class="n hl">2</td><td class="n">30</td><td>Common её верса</td></tr>
+      <tr><td><b>III</b></td><td class="n">35 · 4★</td><td class="n">×3,8</td><td class="n">2 900</td><td class="n hl">3</td><td class="n">40</td><td>Rare её верса</td></tr>
+      <tr><td><b>IV</b></td><td class="n">50 · 5★</td><td class="n">×5,1</td><td class="n">4 200</td><td class="n hl">4</td><td class="n">50</td><td>Rare её верса</td></tr>
+      <tr><td><b>V</b></td><td class="n">70 · 2 красно-чёрные</td><td class="n">×3,8</td><td class="n">5 700</td><td class="n hl">5</td><td class="n">60</td><td>Epic её верса; в её день первая победа — ещё и осколок королевы</td></tr>
+    </table>
+    <ul class="small muted" style="margin-top:12px">
+      <li>Шарм королевы ×0,8, приведённый к роли Звезды: у Икон (Цунаде, Эрза) Шарм по роли низкий, без поправки они почти не били. Харизма — ×1,15…×5,1 по ступеням и ещё свой множитель у каждой королевы (0,7–1,12).</li>
+      <li>Сила-ориентир — сила твоей команды, с которой бой с королевой идёт на равных: ИИ выигрывает около 50% (симуляция, команды ровные и «одна сильная» поровну). На 20% слабее — 12–26%. Первая версия была легче (68–75% и Шарм ×0,4): живой игрок с силой 1 337 почти победил королеву III ступени (ориентир 2 900). Теперь та же команда не выигрывает, у королевы остаётся больше половины Харизмы.</li>
+      <li>Эссенции за победу столько, какой номер у ступени. Первая победа на ступени (одна за всё время) даёт ещё 10 × номер: 10 на I, 50 на V. Первая на V — ещё и титул «Новая королева».</li>
+      <li>Для сравнения: пять Mythic на 50-м уровне — 4 635 силы, это ступень IV. Пять Legendary на 70-м уровне с двумя красно-чёрными звёздами — 5 514, это ступень V.</li>
+    </ul>
+  </div>
+  <div class="cols">
+    <div class="box">
+      <h3 style="margin-top:0">Сколько выходит в день</h3>
+      <ul class="small">
+        <li><b>Ступень III:</b> 9 эссенции, 120 искр и 3 осколка Rare.</li>
+        <li><b>Ступень V:</b> 15 эссенции, 180 искр, 3 осколка Epic и раз в неделю осколок королевы.</li>
+        <li>Для сравнения: Преображение Common — 50 эссенции, Mythic — 500, весь путь Mythic до пятой красно-чёрной звезды — 1 500. С распылением и магазином Mythic копит на Преображение около месяца.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0">Почему искр мало</h3>
+      <p class="small">Арена даёт ~700–900 искр в день: победы, сундуки за бои, задания, вход. Испытания добавляют до 20% к этому, а не удваивают. Иначе Преображение, рассчитанное на 3–4 месяца для Mythic, пройдётся вдвое быстрее. Главная награда здесь — эссенция и осколки.</p>
+    </div>
+  </div>
+
+  <h2>Где в игре</h2>
+  <div class="phones">
+    <div class="phone">
+      <div class="cap">1. Арена: плашка под «В бой» с королевой дня и энергией</div>
+      <div class="scr">
+        <div class="lb" style="display:flex;justify-content:space-between"><span>Пляжный остров</span><span>420 трофеев</span></div>
+        <span class="gbtn pri">В бой <small>сегодня ещё 12 побед с наградой</small></span>
+        <div class="pn">
+          <div style="display:flex;gap:9px;align-items:center">
+            <div class="gcard mythic" style="width:44px;border-width:2px"><div class="art" style="background:linear-gradient(160deg,#ffb09a,#e4573d 55%,#2a0a06);font-size:15px">Х</div></div>
+            <div style="flex:1;min-width:0"><b>Испытания</b><div class="lb">королева дня — Хэнкок</div>
+              <div class="chipsg"><span class="gchip">крит +15%</span></div></div>
+            <div style="text-align:right"><span class="pips"><svg width="13" height="13" fill="#FF2E88"><use href="#bolt"/></svg><svg width="13" height="13" fill="#FF2E88"><use href="#bolt"/></svg><svg width="13" height="13" fill="#FF2E88"><use href="#bolt"/></svg></span><div class="lb">3 / 3</div></div>
+          </div>
+          <span class="gbtn">К испытаниям</span>
+        </div>
+        <div class="pn dim"><b>Сундук дня</b><div class="lb">откроется через 2 ч</div></div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="cap">2. Экран Испытаний: неделя, королева, энергия, ступени</div>
+      <div class="scr">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-family:var(--display);font-size:13px">Испытания</b><span class="lb">суббота</span></div>
+        <div class="week">
+          <span><i style="background:#f08a24">Ца</i>Пн</span><span><i style="background:#5b6c8f">Йо</i>Вт</span><span><i style="background:#5a4fcf">Мэ</i>Ср</span><span><i style="background:#2a9d8f">Ми</i>Чт</span><span><i style="background:#d1453b">Ма</i>Пт</span><span class="on"><i style="background:#e4573d">Хэ</i>Сб</span><span><i style="background:#b83a52">Эр</i>Вс</span>
+        </div>
+        <div class="pn">
+          <div style="display:flex;gap:9px">
+            <div class="gcard mythic" style="width:62px;border-width:2px"><div class="art" style="background:linear-gradient(160deg,#ffb09a,#e4573d 55%,#2a0a06);font-size:19px">Х</div><svg class="crown" width="18" height="18"><use href="#crown"/></svg></div>
+            <div style="min-width:0"><b>Хэнкок</b><div class="lb">Ван-Пис · Mythic · Звезда</div>
+              <div class="lb" style="margin-top:5px;color:var(--g-text)"><b style="font-size:10.5px">Любовная стрела</b> — раз в 3 хода бьёт весь твой подиум</div>
+              <div class="chipsg"><span class="gchip">крит +15% обеим</span></div></div>
+          </div>
+        </div>
+        <div class="lb" style="margin-top:9px;display:flex;justify-content:space-between;align-items:center"><span>энергия <span class="pips"><svg width="12" height="12" fill="#FF2E88"><use href="#bolt"/></svg><svg width="12" height="12" fill="#FF2E88"><use href="#bolt"/></svg><svg width="12" height="12" fill="#3a2560"><use href="#bolt"/></svg></span> 2 / 3</span><span>новая в 00:00</span></div>
+        <div class="srow done"><span class="num">I</span><div class="inf">пройдена<span class="lb">1 эссенция · 20 искр</span></div><span class="ok2">✓</span></div>
+        <div class="srow done"><span class="num">II</span><div class="inf">пройдена<span class="lb">2 эссенции · 30 искр</span></div><span class="ok2">✓</span></div>
+        <div class="srow"><span class="num">III</span><div class="inf">сила 2&nbsp;900 · <span class="ok2">у&nbsp;тебя 3&nbsp;120</span><span class="lb"><span class="rw"><svg width="10" height="10"><use href="#ess"/></svg>3</span><span class="rw"><svg width="10" height="10"><use href="#spk"/></svg>40</span><span class="rw"><svg width="10" height="10" fill="#4fb3ff"><use href="#shd"/></svg>Rare</span></span></div><span class="go">В бой</span></div>
+        <div class="srow"><span class="num">IV</span><div class="inf">сила 4&nbsp;200 · <span class="bad">у&nbsp;тебя 3&nbsp;120</span><span class="lb"><span class="rw"><svg width="10" height="10"><use href="#ess"/></svg>4</span><span class="rw"><svg width="10" height="10"><use href="#spk"/></svg>50</span><span class="rw"><svg width="10" height="10" fill="#4fb3ff"><use href="#shd"/></svg>Rare</span></span></div><span class="go">В бой</span></div>
+        <div class="srow lock"><span class="num">V</span><div class="inf">откроет победа на IV<span class="lb">5 эссенции · Epic · её осколок</span></div></div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="cap">3. Бой: полоса королевы, её приём и сколько ходов осталось</div>
+      <div class="scr">
+        <div class="lb" style="margin-bottom:4px">Испытание III · «Ослепительно» чаще</div>
+        <div class="qbar"><svg width="14" height="14"><use href="#crown"/></svg><span class="nm2">Хэнкок</span><div class="bar"><i style="width:59%"></i></div><span class="lb">8&nbsp;400</span><span class="gchip hot" style="margin-left:4px">Стрела · через 2</span></div>
+        <div class="podium" style="margin-top:8px">
+          <div><div class="gcard mythic" style="width:96px;border-width:2px"><div class="art" style="background:linear-gradient(160deg,#ffb09a,#e4573d 55%,#2a0a06);font-size:26px">Х</div><svg class="crown" width="20" height="20"><use href="#crown"/></svg></div><div class="hp qh"><i style="width:59%"></i></div></div>
+        </div>
+        <div class="turnline">твой ход · осталось 4 из 8</div>
+        <div class="podium" style="margin-top:4px">
+          <div><div class="gcard" style="--rc:#b46ce4"><div class="art" style="background:linear-gradient(160deg,#d6a8ff,#3c1a66);font-size:15px">Р</div></div><div class="hp"><i style="width:80%"></i></div></div>
+          <div><div class="gcard leg"><div class="art" style="background:linear-gradient(160deg,#ffd6e8,#b03a7a 60%,#2a0818);font-size:15px">М</div></div><div class="hp"><i style="width:55%"></i></div></div>
+          <div><div class="gcard" style="--rc:#4fb3ff"><div class="art" style="background:linear-gradient(160deg,#a8e0ff,#1a4a7a);font-size:15px">К</div></div><div class="hp"><i style="width:90%"></i></div></div>
+        </div>
+        <div class="enpips"><i></i><i></i><i></i><i class="off"></i><i class="off"></i></div>
+        <div class="acts"><span>Позировать<small>1 Вдохн.</small></span><span>Навык<small>2 Вдохн.</small></span><span>Замена<small>1 Вдохн.</small></span></div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="cap">4. Победа: награда, первая победа на ступени, энергия</div>
+      <div class="scr" style="text-align:center">
+        <div class="lb">Испытание · ступень III</div>
+        <div style="font:800 17px var(--display);color:#ffd1e6;margin-top:6px">Ты затмила королеву</div>
+        <div class="lb" style="margin-top:2px">Хэнкок · за 7 ходов из 8</div>
+        <div class="gcard mythic" style="width:74px;margin:10px auto 0;border-width:2px"><div class="art" style="background:linear-gradient(160deg,#ffb09a,#e4573d 55%,#2a0a06)">Х</div><svg class="crown" width="18" height="18"><use href="#crown"/></svg></div>
+        <div class="rwrow">
+          <div class="rwbox"><svg width="18" height="18"><use href="#ess"/></svg><b>+3</b><span>эссенция</span></div>
+          <div class="rwbox"><svg width="18" height="18"><use href="#spk"/></svg><b>+40</b><span>искры</span></div>
+          <div class="rwbox"><svg width="18" height="18" fill="#4fb3ff"><use href="#shd"/></svg><b>+1</b><span>Хиёри</span></div>
+        </div>
+        <div class="pn red" style="text-align:left"><b style="color:#ff8a96">Первая победа на III</b><div class="lb" style="color:#e9b9c0">+30 эссенции · открыта ступень IV</div></div>
+        <div class="lb" style="margin-top:9px">энергия 1 / 3</div>
+        <div style="display:flex;gap:6px"><span class="gbtn">К испытаниям</span><span class="gbtn pri">Ещё раз</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Что нового в бою</h2>
+  <div class="cols">
+    <div class="box">
+      <ul class="small">
+        <li>Сверху — полоса Харизмы королевы и счётчик её приёма: «Любовная стрела — через 2 хода». Рядом значок правила.</li>
+        <li>Вместо жюри — счётчик своих ходов: «осталось 4 из 8».</li>
+        <li>Королева одна, в центре подиума, с короной и крупнее твоих карт; ряда запаса у неё нет. Бой помещается на 375×560, 390×700 и 430×860.</li>
+        <li>Её водит тот же ИИ, что и на арене: тратит всё Вдохновение за ход. Приём срабатывает по расписанию, если королева не в Смущении.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <ul class="small">
+        <li><b>Новые анимации приёмов:</b> удар по всему подиуму (Хэнкок), вороны (Мэй Мэй), сгусток Вдохновения улетает из твоей шкалы (Макима), значок стиля переворачивается (Эрза).</li>
+        <li><b>Из готовых:</b> лечение (Цунаде), двойной ход (Йоруичи), удар по двум (Мицури).</li>
+        <li>Всё на transform и opacity, спрайты рисуются один раз в canvas, как остальные анимации боя. Пока игрок думает, ничего не двигается.</li>
+        <li>Звуки приёмов — в ладу боя (ми минор), без звукоподражаний на экране.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Связь с Преображением</h2>
+  <div class="box">
+    <ul class="small">
+      <li>Эссенция — главная награда Испытаний. Ступень V рассчитана на преображённые карты (70-й уровень, две красно-чёрные звезды), поэтому Преображение сначала нужно ради Испытаний, а Испытания потом снабжают Преображение.</li>
+      <li>Осколок королевы идёт и на её звёзды — золотые и красно-чёрные.</li>
+      <li>Правила «Только Милые», «Только Дерзкие» и «Без Mythic» делают нужными не только пять карт основной команды: есть смысл качать и преображать других.</li>
+    </ul>
+  </div>
+
+  <h2>Как устроено в коде</h2>
+  <div class="cols">
+    <div class="box">
+      <h3 style="margin-top:0">Сервер</h3>
+      <ul class="small">
+        <li><code>config.js</code> — <code>TRIALS</code>: энергия, ступени (сила-ориентир, уровень и звёзды королевы, множители её Харизмы и Шарма, награды, первая победа) и <code>QUEENS</code> по дням недели (карта, её множитель Харизмы, приём, правило, совет).</li>
+        <li><code>game/trials.js</code> — что сегодня, старт боя (команда, проверка правила, энергия), итог: награды, энергия только за победу, открытие ступеней, осколок королевы раз в её день.</li>
+        <li><code>battle.js</code> — правила и приёмы задаются данными. Крючки нужны в нескольких местах: начало хода (лечение, кража Вдохновения, смена стиля, вороны), расчёт урона (крит, лечение ×2), цена действий (навыки дороже), цели (по двум, по всем). Для клиента — новое событие <code>queen</code>. Отдельный движок не нужен.</li>
+        <li><code>ai.js</code> — тот же ИИ. Он знает, что королева не уходит с подиума.</li>
+        <li>База: бои идут в ту же таблицу <code>battles</code> с <code>meta.trial</code>. У игрока <code>trials</code>: энергия и день, открытые ступени, первые победы, осколки королев за неделю, <code>slotFor</code> — какой слот команд брал под какое правило.</li>
+        <li><code>api.js</code> — <code>trials</code> (экран), <code>trials/start</code> (<code>step</code> и <code>slot</code> — номер слота команд). Слоты — <code>team/slot</code> (сохранить или очистить) и <code>team/main</code> (сделать основным), в ответе <code>me</code> — <code>slots</code> и <code>mainSlot</code>. Ходы идут прежними запросами боя.</li>
+        <li>Задание дня «Победи в Испытании». Очки пропуска — как за победу на арене. Трофеи, лимит побед арены и сундуки за бои не трогаются.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0">Клиент</h3>
+      <ul class="small">
+        <li><code>app.js</code> — плашка на арене, экран Испытаний (лист), полоса королевы и счётчики в бою, итог с наградами. Команда — выбор слота (<code>trialPick</code>), сборка под правило в свободный слот (<code>buildFor</code> → <code>bestTeam</code> с фильтром); вкладки слотов на экране команды — <code>slotTabs</code>.</li>
+        <li><code>battle-fx.js</code> и <code>battle.css</code> — у каждого приёма своя анимация (<code>queenMove</code>): печать Цунаде, разряды Шунко, стая ворон, хлыст Мицури, цепь Макимы к шкале Вдохновения, сердце и стрелы Хэнкок, магический круг и клинки Эрзы; удары по подиуму — <code>queenHit</code>.</li>
+        <li><code>sound.js</code> — свой звук у каждого приёма (<code>sfx('qmove')</code>, удары — <code>sfx('qhit')</code>).</li>
+        <li><code>tutorial.js</code> — подсказка при первом открытии.</li>
+        <li>Просмотр без игры: <code>?scene=trials</code> — экран Испытаний, <code>?scene=queens</code> — все семь приёмов по кругу.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box">
+    <h3 style="margin-top:0">Баланс и проверка</h3>
+    <ul class="small">
+      <li><code>npm run sim:trials</code> (tools/simulate-trials.js) — каждая королева на каждой ступени против команд с силой-ориентиром и на 20% слабее, ровных и «одна сильная». Сейчас: 48–52% и 12–26% в среднем по королевам; разброс между королевами (29–71%) подкрутим по живой статистике.</li>
+      <li><code>npm test</code> — энергия (тратится только за победу, сброс в 00:00 МСК), открытие ступеней, правила команды, награды, первая победа, осколок королевы раз в её день; трофеи не меняются.</li>
+      <li>Замер боя с королевой на «среднем телефоне».</li>
+      <li>Срок — около 5 дней: сервер и бой — 3, экран и анимации — 2.</li>
+    </ul>
+  </div>
+
+  <h2>Что решить</h2>
+  <div class="box">
+    <p class="small muted" style="margin-top:0">Мои рекомендации:</p>
+    <ol class="small" style="margin:6px 0 0 18px;padding:0">
+      <li><b>Энергию за Stars на старте не продавать:</b> иначе Испытания просто покупаются. Подписке «Блеск» дать +1 энергию в день.</li>
+      <li><b>Порядок:</b> сначала Преображение (1–2 дня), потом Испытания (~5 дней). Выкатить вместе: тогда у эссенции сразу есть главный источник, а у ступени V — смысл.</li>
+      <li><b>Если нужно быстрее:</b> запустить с тремя королевами (Хэнкок, Цунаде, Эрза) по кругу и добавлять по одной в неделю — каждая новая сама по себе новость для канала.</li>
+    </ol>
+  </div>
+  <p class="small muted" style="margin-top:28px">UWU · 08.11.2026 · королева — одна карта, без свиты</p>
+</div>
+</body>
+</html>

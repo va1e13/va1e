@@ -1,0 +1,34 @@
+/* =====================================================================
+   Шрифты по разделам (файлы — public/fonts, подключены через fonts.css):
+   Стиль — манга (как картинки): Golos Text — весь текст интерфейса (лучше всех читается по-русски мелко);
+   M PLUS Rounded 1c — заголовки, кнопки, числа (округлый японский гротеск, 700/800);
+   Dela Gothic One — крупные надписи сцен и бой, вывеска лавки (одно начертание: жирный не синтезировать);
+   Shantell Sans — речь проводницы и уведомления (комиксный, как облачка манги, 600/700);
+   Marck Script — бирка «продано» в лавке; JetBrains Mono — счётчики;
+   Cinzel (только латиница) — имена героинь по бокам своих сцен выпадения (scenes.css).
+   ===================================================================== */
+:root {
+  --body: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --display: 'M PLUS Rounded 1c', 'Golos Text', system-ui, sans-serif;
+  --hero: 'Dela Gothic One', 'M PLUS Rounded 1c', system-ui, sans-serif;
+  --cute: 'Shantell Sans', 'Golos Text', system-ui, sans-serif;
+  --battle: 'Dela Gothic One', 'M PLUS Rounded 1c', system-ui, sans-serif;
+  --sign: 'Marck Script', 'Shantell Sans', cursive;
+  --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+/* у шрифтов с одним-двумя начертаниями браузер не дорисовывает жирный сам (Dela Gothic One размазывался бы) */
+html { font-synthesis: style; }
+/* крупные надписи сцен */
+.op-logo, .result .big, .lv-label, .fg-label, .gf-text, .ch-prize b, .se-kicker, .se-step b, .ss-hero h2,
+.rv-label, .my-label, .lg-label, .vc-title, .lv-num, .ss-medal b, .rs-num { font-family: var(--hero); letter-spacing: 0; }
+.result .big { font-weight: 800; }
+/* речь проводницы и уведомления */
+#coach .bubble p, #coach .bubble h4, .tt-text, .reward-toast strong, .reward-toast span, .gf-sub, .dl-today, .new-tag { font-family: var(--cute); }
+#coach .bubble p { font-weight: 600; line-height: 1.45; }
+#coach .bubble h4 { font-weight: 700; }
+.tt-text { font-weight: 700; }
+/* бой: цифры урона, баннер хода, подписи навыков, заставка «vs» */
+.bfx-num, .bfx-turn b, .bfx-label, .b-turn, .turn-banner, .vs-kicker, .vs-player span, .vs-mid > b, .rs-delta { font-family: var(--battle); font-weight: 400; }
+.vs-mid > b { font-style: italic; }
+/* вывеска ночной лавки */
+.shop-illustration h2 { font-family: var(--sign); font-weight: 400; font-size: clamp(26px, 8vw, 40px); letter-spacing: .01em; }

@@ -1,0 +1,9 @@
+[Unit]
+Description=UWU — копия базы игроков каждый день в 04:00 по времени сервера
+
+[Timer]
+OnCalendar=*-*-* 04:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

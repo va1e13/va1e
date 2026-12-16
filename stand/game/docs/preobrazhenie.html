@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Преображение — как будет</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#07070C; --surface:#12121C; --surface-2:#1B1B28; --line:#262636; --line-2:#3A3A50;
+  --fg:#F5F3FA; --muted:#A3A0B6; --faint:#6A6780;
+  --pink:#FF2E88; --cyan:#3FE0FF; --amber:#FFC53D;
+  --red:#ff4a5c; --blood:#b0001e; --ink:#160b2a;
+  --display:"Unbounded","Golos Text",system-ui,sans-serif;
+  --body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  /* игра: фиолетовая манга */
+  --g-bg:#1a0f2e; --g-panel:#26163f; --g-ink:#0d0618; --g-text:#f3e9ff; --g-muted:#bba6dc; --g-acc:#c98bff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1100px 620px at 88% -8%,rgba(255,46,136,.12),transparent 62%),radial-gradient(900px 520px at -8% 14%,rgba(63,224,255,.07),transparent 60%),var(--bg);
+  color:var(--fg);font:15px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 80px}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.05;font-weight:800}
+h2{font-size:clamp(20px,3.4vw,28px);font-weight:700;margin:56px 0 10px}
+h3{font-size:16px;font-weight:700;margin:18px 0 8px}
+p{margin:8px 0;color:var(--fg)}
+a{color:var(--cyan)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.kick{font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--pink)}
+.split{text-shadow:-2px 0 rgba(255,46,136,.75),2px 0 rgba(63,224,255,.75)}
+.hero{padding:56px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.chip{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px}
+.chip b{color:var(--red)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:12px}
+td.n{font-family:var(--mono);text-align:right}
+th.n{text-align:right}
+td.hl{color:#ff8a96}
+tr.sub td{color:var(--muted);font-size:13px}
+.tblwrap{overflow-x:auto}
+ul{margin:6px 0 6px 18px;padding:0}
+li{margin:4px 0}
+.note{border-left:3px solid var(--pink);padding:6px 12px;margin:12px 0;color:var(--muted);background:rgba(255,46,136,.05)}
+.new{display:inline-block;font:700 10px/1 var(--mono);color:#160006;background:#ff8a96;border-radius:4px;padding:3px 5px;vertical-align:2px;margin-right:4px}
+code{font-family:var(--mono);font-size:13px;background:var(--surface-2);padding:1px 5px;border-radius:5px}
+
+/* ---- лестница звёзд ---- */
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.lstep{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 12px 13px}
+.lstep.tf{border-color:#6e1424;background:linear-gradient(180deg,rgba(176,0,30,.18),transparent 75%),var(--surface)}
+.lstep .row{display:flex;gap:3px;margin-bottom:9px}
+.lstep b{font-family:var(--display);font-size:14px;display:block}
+.lstep .lv{font:700 13px var(--mono);color:#ff8a96;margin-top:2px}
+.lstep:first-child .lv{color:var(--amber)}
+.lstep .lb2{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+/* ---- телефоны (макеты игры) ---- */
+.phones{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0;align-items:flex-start}
+.phone{width:250px;flex:none}
+.phone .cap{font-size:13px;color:var(--muted);margin:0 0 8px;min-height:40px}
+.scr{background:var(--g-bg);border:3px solid #000;border-radius:26px;padding:12px 11px 14px;color:var(--g-text);font-size:12px;line-height:1.35;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.sheet-h{display:flex;gap:10px;align-items:flex-start}
+.gcard{position:relative;width:86px;flex:none;aspect-ratio:2/3;border-radius:9px;overflow:hidden;border:3px solid var(--rc,#FF2E88);box-shadow:0 0 0 2px var(--g-ink)}
+.gcard .art{position:absolute;inset:0;display:grid;place-items:center;font:800 26px var(--display);color:rgba(255,255,255,.35)}
+.art1{background:linear-gradient(160deg,#ff9ac2,#7c3aa8 60%,#2a1146)}
+.art2{background:linear-gradient(160deg,#ff5468,#5a0b25 55%,#120206)}
+.gcard .tag{position:absolute;left:4px;top:4px;font:700 9px var(--mono);background:rgba(0,0,0,.55);padding:1px 4px;border-radius:4px;color:#fff}
+.gcard .st{position:absolute;left:5px;bottom:18px;display:flex;gap:1px}
+.gcard .nm{position:absolute;left:5px;bottom:4px;font:700 10px var(--body);color:#fff;text-shadow:0 1px 2px #000}
+.gcard.mythic{--rc:#FF2E88;border-image:linear-gradient(160deg,#FF2E88,#3FE0FF) 1}
+.chipsg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.gchip{background:#33204f;border:1.5px solid var(--g-ink);border-radius:6px;padding:2px 6px;font-size:10px}
+.gchip.tf{background:#3b0c18;color:#ff8a96}
+.pn{background:var(--g-panel);border:2px solid var(--g-ink);border-radius:10px;padding:9px 10px;box-shadow:3px 4px 0 var(--g-ink);margin-top:9px}
+.pn.red{background:#3b0c18}
+.pn.dim{opacity:.8}
+.pn b{font-family:var(--display);font-weight:700;font-size:12px}
+.lb{font-size:10.5px;color:var(--g-muted)}
+.bar{height:8px;border-radius:5px;background:#3a2560;overflow:hidden;margin:6px 0;border:1.5px solid var(--g-ink)}
+.bar i{display:block;height:100%}
+.bar.lv i{background:var(--g-acc)}
+.bar.tf i{background:linear-gradient(90deg,#ff4a5c,#7a0015)}
+.gbtn{display:block;width:100%;margin-top:8px;padding:8px 6px;border-radius:9px;border:2px solid var(--g-ink);font:700 11.5px var(--display);text-align:center;box-shadow:2px 3px 0 var(--g-ink);background:#3a2560;color:var(--g-text)}
+.gbtn.red{background:var(--blood);color:#fff}
+.gbtn small{display:block;font:500 10px var(--body);opacity:.85;margin-top:2px}
+.seg{display:flex;margin-top:8px;border:2px solid var(--g-ink);border-radius:9px;overflow:hidden}
+.seg span{flex:1;text-align:center;padding:6px 4px;font-size:11px;background:#2c1b47}
+.seg span.on{background:var(--blood);color:#fff;font-weight:600}
+.cost{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:center;margin-top:6px;font-size:11px}
+.cost span{display:inline-flex;align-items:center;gap:3px}
+.gtabs{display:flex;gap:4px;margin-bottom:8px}
+.gtabs span{flex:1;text-align:center;padding:6px 2px;border-radius:8px;border:2px solid var(--g-ink);background:#2c1b47;font:700 10px var(--display)}
+.gtabs span.on{background:var(--g-acc);color:var(--g-ink)}
+.ggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ggrid .gcard{width:auto}
+.mark{position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#160006;border:1.5px solid #ff4a5c;display:grid;place-items:center}
+.mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.mini .gcard{width:52px;border-width:2px}
+.mini .gcard .nm{font-size:8px}
+
+/* ---- раскадровка сцены ---- */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:14px 0}
+.fr{background:#0b0614;border:1px solid var(--line-2);border-radius:12px;overflow:hidden}
+.fr .stage{height:190px;position:relative;display:grid;place-items:center;overflow:hidden}
+.fr .txt{padding:9px 11px 12px;font-size:13px}
+.fr .t{font:700 11px var(--mono);color:var(--pink)}
+.fr .gcard{width:82px}
+.crack{position:absolute;inset:0;pointer-events:none}
+.flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 0%,#ff9aa5 30%,rgba(176,0,30,.55) 55%,transparent 75%)}
+.veil{position:absolute;inset:0;background:rgba(5,0,8,.65)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4a5c"/><stop offset=".45" stop-color="#b0001e"/><stop offset="1" stop-color="#160006"/></linearGradient>
+    <linearGradient id="es" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b7a"/><stop offset=".5" stop-color="#b0001e"/><stop offset="1" stop-color="#1a0007"/></linearGradient>
+    <symbol id="star" viewBox="0 0 24 24"><path stroke="#160b2a" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke" d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.3 5.5 22l1.7-7.4-5.7-5 7.5-.7z"/><path fill="#fff" fill-opacity=".45" d="M12 2L9 8.9 1.5 9.6 12 13z"/></symbol>
+    <symbol id="rstar" viewBox="-1 -1 26 26"><path fill="none" stroke="#ff9aa5" stroke-width="3.4" stroke-linejoin="round" d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.3 5.5 22l1.7-7.4-5.7-5 7.5-.7z"/><path fill="url(#rb)" stroke="#160b2a" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke" d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18.3 5.5 22l1.7-7.4-5.7-5 7.5-.7z"/><path fill="#fff" fill-opacity=".45" d="M12 2L9 8.9 1.5 9.6 12 13z"/></symbol>
+    <symbol id="ess" viewBox="0 0 24 24"><path fill="url(#es)" stroke="#160b2a" stroke-width="1.8" stroke-linejoin="round" paint-order="stroke" d="M12 1.5l6.5 7L12 22.5 5.5 8.5z"/><path fill="#fff" fill-opacity=".55" d="M12 1.5L8.4 8.5H12z"/><path fill="#000" fill-opacity=".3" d="M18.5 8.5L12 22.5V8.5z"/></symbol>
+    <symbol id="spk" viewBox="0 0 24 24"><path fill="#FFC53D" stroke="#160b2a" stroke-width="1.8" stroke-linejoin="round" paint-order="stroke" d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></symbol>
+    <symbol id="shd" viewBox="0 0 24 24"><path stroke="#160b2a" stroke-width="1.8" stroke-linejoin="round" paint-order="stroke" d="M9 2h6l4 7-7 13L5 9z"/><path fill="#fff" fill-opacity=".5" d="M9 2h3L9.5 9H5z"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="kick">UWU · фаза 3 · спецификация</div>
+    <h1 class="split" style="margin-top:14px">Преображение</h1>
+    <p class="muted" style="max-width:700px;margin-top:14px">Долгая цель для любой карты. На 50-м уровне и 5 звёздах тянку можно преобразить. Первая звезда становится красно-чёрной, потолок уровня поднимается до 60, на карте появляется второй арт. Потом ещё четыре красно-чёрные звезды, по одной на каждые 10 уровней, как с золотыми, до 100-го уровня. Платится эссенцией (новый материал), искрами и осколками этой тянки.</p>
+    <div class="chips">
+      <span class="chip">кому: <b>любая карта, 5 звёзд, 50 уровень</b></span>
+      <span class="chip">звёзды: <b>5 красно-чёрных, по одной на 10 уровней</b></span>
+      <span class="chip">потолок: <b>60 → 100</b></span>
+      <span class="chip">арт: <b>1 → 2</b></span>
+      <span class="chip">материал: <b>эссенция</b></span>
+    </div>
+    <p class="small muted" style="margin-top:14px">Главный источник эссенции — <a href="ispytaniya.html">Испытания</a>, у них своя страница.</p>
+  </header>
+
+  <h2>Правила</h2>
+  <div class="cols">
+    <div class="box">
+      <h3>Кому и когда</h3>
+      <ul>
+        <li>Любая редкость, от Common до Mythic.</li>
+        <li>Нужны 5 звёзд и 50-й уровень, то есть нынешний максимум.</li>
+        <li>Преображение одно на карту, навсегда.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Что даёт</h3>
+      <ul>
+        <li><b>Сразу:</b> первая звезда становится красно-чёрной. Потолок — 60, Красота +5%, как от золотой звезды.</li>
+        <li><b>Дальше:</b> красно-чёрные звёзды 2–5 поднимают потолок до 70, 80, 90 и 100 и дают +5% Красоты каждая. Получаются как золотые: за осколки этой тянки, плюс эссенция.</li>
+        <li>Второй арт становится основным, если он есть.</li>
+        <li>За первое Преображение — титул «Сияющая».</li>
+        <li>Бонуса +15% из диздока нет, его заменяют звёзды. С пятью красно-чёрными звёздами выходит +25% сверх золотых.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Звёзды Преображения</h2>
+  <p class="muted">В ряду всё так же пять звёзд. Красно-чёрные заменяют золотые слева направо: сколько красно-чёрных, столько звёзд Преображения у карты. Эссенция считается в единицах: у Common единица — 10, у Mythic — 100 (таблица ниже).</p>
+  <div class="ladder">
+    <div class="lstep"><div class="row">
+      <svg width="18" height="18" fill="#FFC53D"><use href="#star"/></svg><svg width="18" height="18" fill="#FFC53D"><use href="#star"/></svg><svg width="18" height="18" fill="#FFC53D"><use href="#star"/></svg><svg width="18" height="18" fill="#FFC53D"><use href="#star"/></svg><svg width="18" height="18" fill="#FFC53D"><use href="#star"/></svg></div>
+      <b>5 золотых</b><div class="lv">до 50</div><div class="lb2">сейчас это максимум</div></div>
+    <div class="lstep tf"><div class="row">
+      <svg width="18" height="18"><use href="#rstar"/></svg><svg width="18" height="18" fill="#FFC53D"><use href="#star"/></svg><svg width="18" height="18" fill="#FFC53D"><use href="#star"/></svg><svg width="18" height="18" fill="#FFC53D"><use href="#star"/></svg><svg width="18" height="18" fill="#FFC53D"><use href="#star"/></svg></div>
+      <b>Преображение</b><div class="lv">до 60</div><div class="lb2">5 единиц эссенции + искры, второй арт</div></div>
+    <div class="lstep tf"><div class="row">
+      <svg width="18" height="18"><use href="#rstar"/></svg><svg width="18" height="18"><use href="#rstar"/></svg><svg width="18" height="18" fill="#FFC53D"><use href="#star"/></svg><svg width="18" height="18" fill="#FFC53D"><use href="#star"/></svg><svg width="18" height="18" fill="#FFC53D"><use href="#star"/></svg></div>
+      <b>Звезда 2</b><div class="lv">до 70</div><div class="lb2">осколки + 1 единица эссенции</div></div>
+    <div class="lstep tf"><div class="row">
+      <svg width="18" height="18"><use href="#rstar"/></svg><svg width="18" height="18"><use href="#rstar"/></svg><svg width="18" height="18"><use href="#rstar"/></svg><svg width="18" height="18" fill="#FFC53D"><use href="#star"/></svg><svg width="18" height="18" fill="#FFC53D"><use href="#star"/></svg></div>
+      <b>Звезда 3</b><div class="lv">до 80</div><div class="lb2">осколки + 2 единицы эссенции</div></div>
+    <div class="lstep tf"><div class="row">
+      <svg width="18" height="18"><use href="#rstar"/></svg><svg width="18" height="18"><use href="#rstar"/></svg><svg width="18" height="18"><use href="#rstar"/></svg><svg width="18" height="18"><use href="#rstar"/></svg><svg width="18" height="18" fill="#FFC53D"><use href="#star"/></svg></div>
+      <b>Звезда 4</b><div class="lv">до 90</div><div class="lb2">осколки + 3 единицы эссенции</div></div>
+    <div class="lstep tf"><div class="row">
+      <svg width="18" height="18"><use href="#rstar"/></svg><svg width="18" height="18"><use href="#rstar"/></svg><svg width="18" height="18"><use href="#rstar"/></svg><svg width="18" height="18"><use href="#rstar"/></svg><svg width="18" height="18"><use href="#rstar"/></svg></div>
+      <b>Звезда 5</b><div class="lv">до 100</div><div class="lb2">осколки + 4 единицы эссенции</div></div>
+  </div>
+
+  <h3>Цена</h3>
+  <div class="box tblwrap">
+    <table>
+      <tr><th>Эссенция</th><th class="n">единица</th><th class="n">Преображение</th><th class="n">звезда 2</th><th class="n">звезда 3</th><th class="n">звезда 4</th><th class="n">звезда 5</th><th class="n">весь путь</th></tr>
+      <tr><td>Common</td><td class="n">10</td><td class="n hl">50</td><td class="n">10</td><td class="n">20</td><td class="n">30</td><td class="n">40</td><td class="n">150</td></tr>
+      <tr><td>Rare</td><td class="n">15</td><td class="n hl">75</td><td class="n">15</td><td class="n">30</td><td class="n">45</td><td class="n">60</td><td class="n">225</td></tr>
+      <tr><td>Epic</td><td class="n">30</td><td class="n hl">150</td><td class="n">30</td><td class="n">60</td><td class="n">90</td><td class="n">120</td><td class="n">450</td></tr>
+      <tr><td>Legendary</td><td class="n">60</td><td class="n hl">300</td><td class="n">60</td><td class="n">120</td><td class="n">180</td><td class="n">240</td><td class="n">900</td></tr>
+      <tr><td>Mythic</td><td class="n">100</td><td class="n hl">500</td><td class="n">100</td><td class="n">200</td><td class="n">300</td><td class="n">400</td><td class="n">1 500</td></tr>
+    </table>
+    <p class="small muted" style="margin-top:10px">Правило одно на все редкости: Преображение стоит 5 единиц, звёзды 2–5 — 1, 2, 3 и 4 единицы. Единица растёт с редкостью: Mythic обычно у игроков на IV–V ступени Испытаний, а там и эссенции дают больше.</p>
+  </div>
+  <div class="box tblwrap">
+    <table>
+      <tr><th>Искры и осколки</th><th class="n">искры за Преображение</th><th class="n">осколки за звёзды 2 · 3 · 4 · 5</th></tr>
+      <tr><td>Common</td><td class="n">15 000</td><td class="n">2 · 4 · 6 · 10</td></tr>
+      <tr><td>Rare</td><td class="n">20 000</td><td class="n">2 · 3 · 5 · 7</td></tr>
+      <tr><td>Epic</td><td class="n">25 000</td><td class="n">2 · 3 · 4 · 5</td></tr>
+      <tr><td>Legendary</td><td class="n">30 000</td><td class="n">1 · 2 · 3 · 4</td></tr>
+      <tr><td>Mythic</td><td class="n">40 000</td><td class="n">1 · 2 · 2 · 3</td></tr>
+    </table>
+    <p class="small muted" style="margin-top:10px">Осколков нужно столько же, сколько за золотые звёзды 2–5. Опять пригождаются дубли.</p>
+  </div>
+
+  <h3>Сколько копить эссенцию</h3>
+  <div class="box tblwrap">
+    <table>
+      <tr><th>Редкость</th><th>Обычно у игрока ступень</th><th class="n">Эссенции в день</th><th class="n">Преображение, дней</th><th class="n">Весь путь до звезды 5, дней</th></tr>
+      <tr><td>Common</td><td>I–II</td><td class="n">7–10</td><td class="n hl">5–7</td><td class="n">15–21</td></tr>
+      <tr><td>Rare</td><td>II–III</td><td class="n">10–13</td><td class="n hl">6–7</td><td class="n">17–22</td></tr>
+      <tr><td>Epic</td><td>III–IV</td><td class="n">13–16</td><td class="n hl">9–11</td><td class="n">28–34</td></tr>
+      <tr><td>Legendary</td><td>IV–V</td><td class="n">16–19</td><td class="n hl">16–18</td><td class="n">47–55</td></tr>
+      <tr><td>Mythic</td><td>IV–V</td><td class="n">16–19</td><td class="n hl">26–31</td><td class="n">78–92</td></tr>
+    </table>
+    <p class="small muted" style="margin-top:10px">В дневной доход входят три победы в Испытаниях (за победу столько эссенции, какой номер у ступени), распыление (20 в неделю) и слот в магазине (10 в неделю). Mythic копит на Преображение около месяца, а на весь путь — около трёх, столько же, сколько искры на уровни 51–100. Дни примерные: ступень растёт вместе с командой. Разовые 10–50 эссенции за первую победу на каждой ступени ускоряют только первое Преображение.</p>
+  </div>
+
+  <h3>Красота и искры по пути</h3>
+  <div class="box tblwrap">
+    <table>
+      <tr><th>Редкость</th><th class="n">50 · 5★</th><th class="n">после Преображения</th><th class="n">60</th><th class="n">70 · 2</th><th class="n">80 · 3</th><th class="n">90 · 4</th><th class="n">100 · 5</th><th class="n">Искр за уровни 51–100</th></tr>
+      <tr><td>Common</td><td class="n">473</td><td class="n hl">493</td><td class="n">568</td><td class="n">668</td><td class="n">775</td><td class="n">888</td><td class="n hl">1 006</td><td class="n">34 240</td></tr>
+      <tr><td>Rare</td><td class="n">538</td><td class="n hl">561</td><td class="n">642</td><td class="n">752</td><td class="n">869</td><td class="n">992</td><td class="n hl">1 122</td><td class="n">51 360</td></tr>
+      <tr><td>Epic</td><td class="n">616</td><td class="n hl">641</td><td class="n">729</td><td class="n">849</td><td class="n">976</td><td class="n">1 110</td><td class="n hl">1 251</td><td class="n">68 440</td></tr>
+      <tr><td>Legendary</td><td class="n">705</td><td class="n hl">734</td><td class="n">828</td><td class="n">959</td><td class="n">1 097</td><td class="n">1 243</td><td class="n hl">1 396</td><td class="n">102 640</td></tr>
+      <tr><td>Mythic</td><td class="n">806</td><td class="n hl">840</td><td class="n">940</td><td class="n">1 082</td><td class="n">1 231</td><td class="n">1 389</td><td class="n hl">1 554</td><td class="n">136 845</td></tr>
+    </table>
+    <p class="small muted" style="margin-top:10px">Красота одной карты без бонусов команды, по уровню и числу красно-чёрных звёзд. Уровни 51–100 стоят по прежней формуле <code>10 × L^1,3 × k</code>, но вдвое дешевле: шаг 50→51 стоит от 405 (Common) до 1 620 искр (Mythic), шаг 99→100 — от 985 до 3 930. Mythic по десяткам: 18 110 / 22 535 / 27 175 / 32 010 / 37 015. Со 50-го по 100-й уровень Mythic — это примерно 3–4 месяца бесплатной игры, как в диздоке её путь до 50-го. Common на 100-м уровне (1 006) сильнее Mythic на 50-м (806): любая карта может вырасти.</p>
+  </div>
+
+  <h2>Карточка тянки — главное место</h2>
+  <p class="muted">Окно открывается нажатием на карту, в нём уже есть уровни и звёзды. Когда собраны все 5 звёзд, вместо строки «Все звёзды собраны» появляется блок «Преображение». После Преображения на месте кнопки звезды — «Звезда Преображения» с той же полоской осколков.</p>
+  <div class="phones">
+    <div class="phone">
+      <div class="cap">1. 5 звёзд, уровень меньше 50: блок виден заранее и показывает путь</div>
+      <div class="scr">
+        <div class="sheet-h">
+          <div class="gcard mythic"><div class="art art1">Н</div><div class="st">
+            <svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg></div><div class="nm">Нами</div></div>
+          <div><b style="font-family:var(--display)">Нами</b><div class="chipsg"><span class="gchip">Mythic</span><span class="gchip">Ван-Пис</span></div></div>
+        </div>
+        <div class="pn"><b>Уровень 43</b> <span class="lb">· макс. 50</span>
+          <div class="bar lv"><i style="width:86%"></i></div>
+          <div class="lb">Следующий уровень: 2&nbsp;660 искр</div></div>
+        <div class="pn dim"><b>Преображение</b>
+          <div class="lb">откроется на 50-м уровне · осталось 7</div>
+          <div class="bar tf"><i style="width:86%"></i></div>
+          <div class="cost"><span><svg width="14" height="14"><use href="#ess"/></svg>160 / 500</span><span><svg width="13" height="13"><use href="#spk"/></svg>40&nbsp;000</span></div></div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="cap">2. 50-й уровень: блок краснеет, кнопка активна</div>
+      <div class="scr">
+        <div class="sheet-h">
+          <div class="gcard mythic"><div class="art art1">Н</div><div class="st">
+            <svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg></div><div class="nm">Нами</div></div>
+          <div><b style="font-family:var(--display)">Нами</b><div class="chipsg"><span class="gchip">Mythic</span><span class="gchip">Ван-Пис</span></div></div>
+        </div>
+        <div class="pn"><b>Уровень 50</b> <span class="lb">· макс. 50</span>
+          <div class="bar lv"><i style="width:100%"></i></div>
+          <div class="lb">Максимальный уровень</div></div>
+        <div class="pn red"><b style="color:#ff8a96">Преображение готово</b>
+          <div class="lb" style="color:#e9b9c0">первая звезда станет красно-чёрной: макс. уровень 60, Красота +5%, на карте — второй арт</div>
+          <div class="cost"><span><svg width="14" height="14"><use href="#ess"/></svg>500 / 500</span><span><svg width="13" height="13"><use href="#spk"/></svg>40&nbsp;000</span></div>
+          <span class="gbtn red">Преобразить</span></div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="cap">3. Сразу после: одна красно-чёрная звезда, потолок 60, выбор арта</div>
+      <div class="scr">
+        <div class="sheet-h">
+          <div class="gcard mythic"><div class="art art2">Н</div><span class="tag">арт 2</span><div class="st">
+            <svg width="11" height="11"><use href="#rstar"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg></div><div class="nm">Нами</div></div>
+          <div><b style="font-family:var(--display)">Нами</b><div class="chipsg"><span class="gchip">Mythic</span><span class="gchip tf">Преображена</span></div></div>
+        </div>
+        <div class="pn"><b>Уровень 50</b> <span class="lb">· макс. 60</span>
+          <div class="bar tf"><i style="width:83%"></i></div>
+          <span class="gbtn">+1 уровень <small>1&nbsp;620 искр · Красота +10</small></span></div>
+        <div class="pn dim"><b>Звезда Преображения 2</b>
+          <div class="bar tf"><i style="width:0%"></i></div>
+          <div class="cost"><span><svg width="12" height="12" fill="#FF2E88"><use href="#shd"/></svg>0 / 1</span><span><svg width="13" height="13"><use href="#ess"/></svg>35 / 100</span><span class="lb">макс. уровень станет 70</span></div></div>
+        <div class="pn"><b>Арт на карте</b>
+          <div class="seg"><span>Прежний</span><span class="on">Новый</span></div></div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="cap">4. 60-й уровень: нужна следующая звезда, как у золотых</div>
+      <div class="scr">
+        <div class="sheet-h">
+          <div class="gcard mythic"><div class="art art2">Н</div><span class="tag">арт 2</span><div class="st">
+            <svg width="11" height="11"><use href="#rstar"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg></div><div class="nm">Нами</div></div>
+          <div><b style="font-family:var(--display)">Нами</b><div class="chipsg"><span class="gchip">Mythic</span><span class="gchip tf">Преображена</span></div></div>
+        </div>
+        <div class="pn"><b>Уровень 60</b> <span class="lb">· макс. 60</span>
+          <div class="bar tf"><i style="width:100%"></i></div>
+          <div class="lb">Макс. уровень — нужна следующая звезда</div></div>
+        <div class="pn red"><b style="color:#ff8a96">Звезда Преображения 2 — готова!</b>
+          <div class="bar tf"><i style="width:100%"></i></div>
+          <div class="cost"><span><svg width="12" height="12" fill="#FF2E88"><use href="#shd"/></svg>1 / 1</span><span><svg width="13" height="13"><use href="#ess"/></svg>100 / 100</span><span class="lb" style="color:#e9b9c0">макс. уровень станет 70</span></div>
+          <span class="gbtn red">Получить звезду</span></div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="cap">5. Нет второго арта: Преобразить можно, арт остаётся; появится — сменится сам</div>
+      <div class="scr">
+        <div class="sheet-h">
+          <div class="gcard" style="--rc:#FFC53D"><div class="art art1" style="background:linear-gradient(160deg,#ffd27a,#8a5a12 60%,#2a1a08)">У</div><div class="st">
+            <svg width="11" height="11"><use href="#rstar"/></svg><svg width="11" height="11"><use href="#rstar"/></svg><svg width="11" height="11"><use href="#rstar"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg><svg width="11" height="11" fill="#FFC53D"><use href="#star"/></svg></div><div class="nm">Ута</div></div>
+          <div><b style="font-family:var(--display)">Ута</b><div class="chipsg"><span class="gchip">Legendary</span><span class="gchip tf">Преображена</span></div></div>
+        </div>
+        <div class="pn"><b>Уровень 74</b> <span class="lb">· макс. 80</span>
+          <div class="bar tf"><i style="width:92%"></i></div>
+          <div class="lb">Следующий уровень: 2&nbsp;020 искр</div></div>
+        <div class="pn dim"><b>Арт на карте</b>
+          <div class="lb" style="margin-top:4px">второго арта у этой карты пока нет — когда его загрузят, он встанет сам</div></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Сцена Преображения</h2>
+  <p class="muted">Играет после нажатия «Преобразить». Длится около 3 секунд, нажатие сразу переносит к концу. Двигаются только transform и opacity, фильтров на движущихся слоях нет: правила игры про нагрев. Звук в ладу интерфейса — тёмный си-минорный аккорд внутри ре мажора.</p>
+  <div class="story">
+    <div class="fr"><div class="stage" style="background:#1a0f2e"><div class="gcard mythic"><div class="art art1">Н</div></div><div class="veil"></div></div>
+      <div class="txt"><span class="t">0,0 с</span><br>Экран темнеет, карта выходит в центр, гул нарастает.</div></div>
+    <div class="fr"><div class="stage" style="background:#12060f"><div class="gcard mythic"><div class="art art1">Н</div></div>
+      <svg class="crack" viewBox="0 0 200 190"><path d="M100 95l-14-22-9-26M100 95l18-16 10-30M100 95l-20 14-26 6M100 95l16 20 8 30M100 95l26 4 30-8" stroke="#ff4a5c" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M100 95l-14-22-9-26M100 95l18-16 10-30M100 95l-20 14-26 6M100 95l16 20 8 30M100 95l26 4 30-8" stroke="#fff" stroke-width=".8" fill="none"/></svg></div>
+      <div class="txt"><span class="t">0,6 с</span><br>По карте бегут красно-чёрные трещины, она дрожит. Хруст и низкий удар.</div></div>
+    <div class="fr"><div class="stage" style="background:#12060f"><div class="flash"></div></div>
+      <div class="txt"><span class="t">1,4 с</span><br>Вспышка от белого к красному. Сильная вибрация.</div></div>
+    <div class="fr"><div class="stage" style="background:#160006"><div class="gcard mythic" style="transform:rotateY(18deg)"><div class="art art2">Н</div></div></div>
+      <div class="txt"><span class="t">1,6 с</span><br>Карта переворачивается, с обратной стороны уже второй арт.</div></div>
+    <div class="fr"><div class="stage" style="background:#160006"><div style="display:flex;gap:4px">
+      <svg width="22" height="22"><use href="#rstar"/></svg><svg width="22" height="22" fill="#FFC53D"><use href="#star"/></svg><svg width="22" height="22" fill="#FFC53D"><use href="#star"/></svg><svg width="22" height="22" fill="#FFC53D"><use href="#star"/></svg><svg width="22" height="22" fill="#FFC53D"><use href="#star"/></svg></div></div>
+      <div class="txt"><span class="t">1,9 с</span><br>Первая звезда вспыхивает и становится красно-чёрной, остальные четыре остаются золотыми. Искра и низкий звон.</div></div>
+    <div class="fr"><div class="stage" style="background:#160006"><div style="text-align:center"><div style="font:800 22px var(--display);color:#ff8a96">Преображена</div><div style="font:600 13px var(--body);color:#e9b9c0;margin-top:6px">уровень 50 · макс. 60</div></div></div>
+      <div class="txt"><span class="t">2,6 с</span><br>Табличка «Преображена» и новый потолок. За первое Преображение — ещё и титул «Сияющая».</div></div>
+  </div>
+  <div class="box">
+    <h3 style="margin-top:0">Звёзды 2–5</h3>
+    <p class="small">Для них хватит сцены «Новая звезда», которая уже есть у золотых звёзд (<code>fx.starUpScene</code>), в красно-чёрном варианте. Очередная золотая звезда вспыхивает и перекрашивается, табличка показывает «Звезда Преображения 3 из 5 · макс. уровень 80». Отдельная сцена не нужна.</p>
+  </div>
+
+  <h2>Коллекция</h2>
+  <div class="cols">
+    <div class="phone" style="width:auto;max-width:300px">
+      <div class="scr">
+        <div class="gtabs"><span class="on">Карты</span><span>Команда</span><span>Перековка</span></div>
+        <div class="ggrid">
+          <div class="gcard mythic"><div class="art art1" style="font-size:18px">Р</div><div class="st"><svg width="9" height="9" fill="#FFC53D"><use href="#star"/></svg><svg width="9" height="9" fill="#FFC53D"><use href="#star"/></svg><svg width="9" height="9" fill="#FFC53D"><use href="#star"/></svg></div><div class="nm">Робин</div></div>
+          <div class="gcard mythic"><div class="art art1" style="font-size:18px">Х</div><span class="mark"><svg width="12" height="12"><use href="#rstar"/></svg></span><div class="st"><svg width="9" height="9" fill="#FFC53D"><use href="#star"/></svg><svg width="9" height="9" fill="#FFC53D"><use href="#star"/></svg><svg width="9" height="9" fill="#FFC53D"><use href="#star"/></svg><svg width="9" height="9" fill="#FFC53D"><use href="#star"/></svg><svg width="9" height="9" fill="#FFC53D"><use href="#star"/></svg></div><div class="nm">Хэнкок</div></div>
+          <div class="gcard mythic"><div class="art art2" style="font-size:18px">Н</div><div class="st"><svg width="9" height="9"><use href="#rstar"/></svg><svg width="9" height="9"><use href="#rstar"/></svg><svg width="9" height="9" fill="#FFC53D"><use href="#star"/></svg><svg width="9" height="9" fill="#FFC53D"><use href="#star"/></svg><svg width="9" height="9" fill="#FFC53D"><use href="#star"/></svg></div><div class="nm">Нами</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Что видно в сетке</h3>
+      <ul>
+        <li><b>Готова</b> — можно преобразить или взять следующую красно-чёрную звезду, и на это хватает материалов. В углу карты красно-чёрная звезда в кружке, без анимации, чтобы не греть телефон.</li>
+        <li><b>Преображена</b> — красно-чёрные звёзды слева, сколько получено, и второй арт. Так же карта выглядит в команде, в бою, на аватарке, в профиле и на картинке «Поделиться».</li>
+        <li>Звёзды на мелких картах рисуются картинкой-фоном, как сейчас золотые. На крупной карте в карточке тянки — векторные, с тем же градиентом. У красно-чёрной звезды тонкая светлая кайма: без неё она теряется на тёмных артах.</li>
+      </ul>
+      <h3>Проводница</h3>
+      <p class="small muted">Когда у игрока впервые появляется карта, готовая к Преображению, проводница говорит: «Эту тянку можно преобразить» — и показывает на карту. Подсказки по ходу игры это уже умеют.</p>
+    </div>
+  </div>
+
+  <h2>Перековка → раздел «Преображение»</h2>
+  <p class="muted">Отдельную вкладку не делаю: четыре вкладки на узком телефоне не помещаются, а «Перековка» и так про прокачку из ресурсов. Новый раздел встаёт в ней первым.</p>
+  <div class="cols">
+    <div class="phone" style="width:auto;max-width:300px">
+      <div class="scr">
+        <div class="gtabs"><span>Карты</span><span>Команда</span><span class="on">Перековка</span></div>
+        <div class="pn" style="margin-top:0"><b>Преображение</b>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><svg width="30" height="30"><use href="#ess"/></svg><div><div style="font:800 18px var(--display)">240</div><div class="lb">эссенции</div></div></div>
+          <div class="lb" style="margin-top:6px">где взять: Испытания · лишние осколки · пропуск сезона · магазин</div></div>
+        <div class="pn"><b>Лишние осколки → эссенция</b>
+          <div class="lb">сверх нужного на звёзды Преображения · на неделе ещё 20</div>
+          <span class="gbtn">Распылить <small>Common ×36 → 12 эссенции</small></span></div>
+        <div class="pn"><b>Готовы</b>
+          <div class="mini"><div class="gcard mythic"><div class="art art1" style="font-size:14px">Х</div><div class="nm">Хэнкок</div></div><div class="gcard mythic"><div class="art art2" style="font-size:14px">Н</div><div class="nm">Нами · 2</div></div></div>
+          <b style="display:block;margin-top:8px">Скоро <span class="lb">· 5 звёзд, уровень 40+</span></b>
+          <div class="mini"><div class="gcard" style="--rc:#FFC53D"><div class="art art1" style="font-size:14px;background:linear-gradient(160deg,#ffd27a,#8a5a12)">В</div><div class="nm">Виви 46</div></div><div class="gcard" style="--rc:#b46ce4"><div class="art art1" style="font-size:14px;background:linear-gradient(160deg,#d6a8ff,#3c1a66)">Л</div><div class="nm">Лиса 41</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Как работает раздел</h3>
+      <ul>
+        <li>Сверху — сколько эссенции у игрока и где её взять.</li>
+        <li>«Распылить» превращает лишние осколки в эссенцию по курсу ниже. Лишние — это осколки сверх тех, что тянке ещё нужны на её красно-чёрные звёзды. Нужные «Распылить» и «Продать все» не трогают.</li>
+        <li>В «Готовы» — карты, которым можно Преображение или следующую красно-чёрную звезду прямо сейчас. В «Скоро» — карты на 5 звёздах с 40-го уровня. Нажатие на карту открывает её карточку.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Эссенция преображения</h2>
+  <div class="cols">
+    <div class="box" style="display:flex;gap:16px;align-items:center">
+      <svg width="86" height="86" style="flex:none"><use href="#ess"/></svg>
+      <div>
+        <h3 style="margin-top:0">Красно-чёрный кристалл</h3>
+        <p class="small muted">Нарисую векторно, в стиле значков игры: контур тушью, плоская основа, одна тень и один блик, как у искр и осколков. Отдельная картинка не нужна.</p>
+      </div>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0">Откуда</h3>
+      <ul class="small">
+        <li><b><a href="ispytaniya.html">Испытания</a></b> — главный источник: за победу столько эссенции, какой номер у ступени (1–5), до 3 побед в день. Первая победа на ступени — ещё 10, 20, 30, 40 или 50, один раз.</li>
+        <li><b>Лишние осколки</b> — распылить, до 20 эссенции в неделю.</li>
+        <li><b>Пропуск сезона</b>: премиум-линия даёт по 15 на 5, 10, 15 и 20-м уровне (60 за сезон), бесплатная — 10 на 10-м.</li>
+        <li><b>Магазин</b>: недельный слот «Эссенция ×10» за 1 500 искр.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box tblwrap">
+    <table>
+      <tr><th>Лишние осколки</th><th class="n">Курс</th><th class="n">Если продать — искр</th><th>Почему так</th></tr>
+      <tr><td>Common</td><td class="n">3 → 1</td><td class="n">15</td><td class="muted">≈ 15 искр продажи за единицу эссенции</td></tr>
+      <tr><td>Rare</td><td class="n">1 → 1</td><td class="n">15</td><td class="muted">то же</td></tr>
+      <tr><td>Epic</td><td class="n">1 → 3</td><td class="n">40</td><td class="muted">то же</td></tr>
+      <tr><td>Legendary</td><td class="n">1 → 10</td><td class="n">150</td><td class="muted">то же</td></tr>
+      <tr><td>Mythic</td><td class="n">1 → 30</td><td class="n">500</td><td class="muted">то же</td></tr>
+    </table>
+    <p class="small muted" style="margin-top:10px"><b style="color:var(--fg)">Распыление — подспорье, а не главный источник.</b> Лимит — 20 в неделю: у давних игроков горы лишних осколков, и без лимита эссенция у них не кончалась бы. Цифры стартовые: посмотрим, как быстро игроки копят, и подкрутим. Привязанные осколки (из обучения, Пути новичка, за друзей) распылять можно: в обмен они всё равно не идут.</p>
+  </div>
+
+  <h2>Переключатель арта «1 / 2»</h2>
+  <div class="cols">
+    <div class="box">
+      <h3 style="margin-top:0">Сейчас</h3>
+      <p class="small">Ползунок «1 / 2» рядом с шестерёнкой и строка «Режим отображения» в настройках включают второй арт сразу у всех карт.</p>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0">Станет</h3>
+      <ul class="small">
+        <li>Ползунок и строку в настройках убираю: второй арт становится наградой за Преображение.</li>
+        <li>У преображённой карты в карточке свой выбор «Прежний / Новый» (на макете 3). По умолчанию стоит «Новый».</li>
+        <li>Кто сейчас в режиме 2, после обновления увидит у непреображённых карт первый арт. Об этом стоит предупредить игроков в канале.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Что поменяется в уже работающем</h2>
+  <div class="box">
+    <ul class="small">
+      <li><b>«Лишние осколки» в Перековке.</b> Сейчас «Продать все» забирает все осколки тянок на 5 звёздах. Станет оставлять запас на их красно-чёрные звёзды. Продать нужные можно в карточке тянки, по одной, с предупреждением.</li>
+      <li><b>Ползунок «1 / 2».</b> Убирается (раздел выше).</li>
+      <li><b>Боты-соперники на арене.</b> Сейчас их уровень ограничен 50-м. Станут расти до 100-го и брать красно-чёрные звёзды, иначе у сильнейших игроков не будет равных соперников.</li>
+    </ul>
+  </div>
+
+  <h2>Как устроено в коде</h2>
+  <div class="cols">
+    <div class="box">
+      <h3 style="margin-top:0">Сервер</h3>
+      <ul class="small">
+        <li><code>config.js</code> — <code>STAR_LEVEL_CAP</code> до 10 ступеней (60…100); цена Преображения по редкостям; эссенция в единицах редкости (Преображение — 5, звёзды 2–5 — от 1 до 4); курс распыления и лимит в неделю; множитель 0,5 для уровней 51–100.</li>
+        <li>Карта игрока: звёзды считаются дальше, <code>st</code> 6–10 — это красно-чёрные 1–5. Тогда потолок и +5% за звезду считают прежние <code>levelCap</code> и <code>STAR_BONUS</code>. Флаг <code>tr</code> не нужен. <code>art</code> — выбор арта (1 или 2). У игрока — <code>essence</code>.</li>
+        <li><code>cards.js</code> — убрать ×1,15 и аргумент <code>transformed</code>.</li>
+        <li><code>progress.js</code> — <code>transform(u, id)</code> (звёзды 5 → 6 на 50-м уровне). <code>starUp</code> у преображённых работает дальше, до 10: осколки + эссенция. <code>distill(u, id, n)</code>. Запас осколков на оставшиеся звёзды не распыляется и не продаётся разом.</li>
+        <li>Пересмотреть все проверки вида «5 звёзд = всё собрано»: продажа, перековка, обмен, ростер, профиль.</li>
+        <li><code>arena.js</code> — боты до 100 уровня и 10 звёзд.</li>
+        <li><code>api.js</code> — <code>card/transform</code>, <code>card/art</code>, <code>essence/distill</code>. Звезда — через прежний <code>card/star</code>.</li>
+        <li>Эссенция в наградах: Испытания, пропуск, магазин.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3 style="margin-top:0">Клиент</h3>
+      <ul class="small">
+        <li><code>app.js</code> — блок Преображения и «Звезда Преображения» в карточке. Ряд звёзд с красно-чёрными слева, выбор арта, метка в сетке, раздел в Перековке. <code>applyArt()</code> берёт арт по выбору карты, общего режима больше нет. Для мелких карт — красно-чёрная звезда картинкой-фоном в <code>lightIcons</code>.</li>
+        <li><code>fx.js</code> — сцена Преображения и красно-чёрный вариант «Новой звезды».</li>
+        <li><code>sound.js</code> — звуки сцены в ладу интерфейса.</li>
+        <li><code>tutorial.js</code> — подсказка о первой готовой карте.</li>
+        <li>Просмотр без игры: <code>?scene=transform</code> и <code>?scene=redstar</code>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box">
+    <h3 style="margin-top:0">Проверка перед выкатом</h3>
+    <ul class="small">
+      <li><code>npm test</code> — условия Преображения, цена звёзд 6–10 (осколки + эссенция), потолки 60–100, распыление, запас осколков, лимиты.</li>
+      <li><code>npm run sim</code> — бои с картами 51–100 уровней и звёздами 6–10: подбор по силе, шансы слабого, боты.</li>
+      <li>Замер сцены на «среднем телефоне», проверка раскладки на 375×560, 390×700 и 430×860.</li>
+    </ul>
+  </div>
+  <p class="small muted" style="margin-top:28px">UWU · 08.11.2026 · третья версия: эссенция дороже — Mythic копит на Преображение около месяца</p>
+</div>
+</body>
+</html>

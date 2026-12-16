@@ -1,0 +1,239 @@
+{
+ "stages": [
+  {
+   "src": "islands/rookie.webp",
+   "fresh": true,
+   "kind": "opaque",
+   "ratio": [
+    2,
+    3
+   ],
+   "noun": "vertical battle stage background for a mobile card game",
+   "style_ref": "islands/rookie.webp",
+   "style_note": "The attached image is the island this battle stage belongs to: copy its drawing style, ink line art, screentone shading and natural colours exactly and keep the same place and mood, but draw a NEW picture as described.",
+   "what": "a seaside shrine garden on a cliff at sunset, seen from a high angle like a stage where two rows of playing cards will stand. Composition from top to bottom: the top fifth shows a wooden pavilion with paper lanterns, the calm sea and a warm sunset sky; below it a wide flat open floor of smooth flat stone tiles with thin lines of short grass between them recedes into the distance and fills the rest of the picture, completely empty and calm in the middle so cards placed on it stay readable; decorations only along the left and right edges: stone lanterns, clover flowers and a few blossoming twigs. Keep every important element inside the central two thirds of the width. Soft even light, a little darker towards the top and bottom edges. No characters, no people, no animals, no cards, no text",
+   "palette": "warm sunset orange and gold, sea blue, fresh green grass, grey stone, soft pink blossoms, no purple tint over the picture"
+  },
+  {
+   "src": "islands/beach.webp",
+   "fresh": true,
+   "kind": "opaque",
+   "ratio": [
+    2,
+    3
+   ],
+   "noun": "vertical battle stage background for a mobile card game",
+   "style_ref": "islands/beach.webp",
+   "style_note": "The attached image is the island this battle stage belongs to: copy its drawing style, ink line art, screentone shading and natural colours exactly and keep the same place and mood, but draw a NEW picture as described.",
+   "what": "a tropical beach arena, seen from a high angle like a stage where two rows of playing cards will stand. Composition from top to bottom: the top fifth shows a turquoise sea, palm trees and a thatched hut under a bright sky; below it a wide flat open floor of smooth golden sand with gentle wind ripples recedes into the distance and fills the rest of the picture, completely empty and calm in the middle so cards placed on it stay readable; decorations only along the left and right edges: palm leaves, seashells, a few dark rocks and white sea foam. Keep every important element inside the central two thirds of the width. Soft even light, a little darker towards the top and bottom edges. No characters, no people, no animals, no cards, no text",
+   "palette": "golden sand, turquoise and deep blue sea, bright sky blue, green palms, white foam, no purple tint over the picture"
+  },
+  {
+   "src": "islands/sakura.webp",
+   "fresh": true,
+   "kind": "opaque",
+   "ratio": [
+    2,
+    3
+   ],
+   "noun": "vertical battle stage background for a mobile card game",
+   "style_ref": "islands/sakura.webp",
+   "style_note": "The attached image is the island this battle stage belongs to: copy its drawing style, ink line art, screentone shading and natural colours exactly and keep the same place and mood, but draw a NEW picture as described.",
+   "what": "a shrine courtyard at night under blooming cherry trees, seen from a high angle like a stage where two rows of playing cards will stand. Composition from top to bottom: the top fifth shows a red torii gate, a shrine roof and a big full moon in a deep blue night sky; below it a wide flat open floor of grey stone slabs with fallen pink petals recedes into the distance and fills the rest of the picture, completely empty and calm in the middle so cards placed on it stay readable; decorations only along the left and right edges: stone lanterns with warm light and blossoming cherry branches. Keep every important element inside the central two thirds of the width. Soft even light, a little darker towards the top and bottom edges. No characters, no people, no animals, no cards, no text",
+   "palette": "deep night blue, vermilion red gate, grey stone, pale pink blossoms, warm lantern yellow, no purple tint over the picture"
+  },
+  {
+   "src": "islands/neon.webp",
+   "fresh": true,
+   "kind": "opaque",
+   "ratio": [
+    2,
+    3
+   ],
+   "noun": "vertical battle stage background for a mobile card game",
+   "style_ref": "islands/neon.webp",
+   "style_note": "The attached image is the island this battle stage belongs to: copy its drawing style, ink line art, screentone shading and natural colours exactly and keep the same place and mood, but draw a NEW picture as described.",
+   "what": "the rooftop of a futuristic city at night, seen from a high angle like a stage where two rows of playing cards will stand. Composition from top to bottom: the top fifth shows a neon skyline with glowing towers and a big moon; below it a wide flat open floor of dark glossy rooftop tiles with soft cyan and pink neon reflections and a painted white circle recedes into the distance and fills the rest of the picture, completely empty and calm in the middle so cards placed on it stay readable; decorations only along the left and right edges: metal railings, glowing neon signs and potted plants. Keep every important element inside the central two thirds of the width. Soft even light, a little darker towards the top and bottom edges. No characters, no people, no animals, no cards, no text",
+   "palette": "night navy blue, cyan and hot pink neon, warm window yellow, dark glossy grey, no purple tint over the picture"
+  },
+  {
+   "src": "islands/oasis.webp",
+   "fresh": true,
+   "kind": "opaque",
+   "ratio": [
+    2,
+    3
+   ],
+   "noun": "vertical battle stage background for a mobile card game",
+   "style_ref": "islands/oasis.webp",
+   "style_note": "The attached image is the island this battle stage belongs to: copy its drawing style, ink line art, screentone shading and natural colours exactly and keep the same place and mood, but draw a NEW picture as described.",
+   "what": "the sacred courtyard of an ancient desert temple, seen from a high angle like a stage where two rows of playing cards will stand. Composition from top to bottom: the top fifth shows a sandstone temple facade guarded by two tall pharaoh statues, a glowing oasis pool and palm trees under a warm evening sky; below it a wide flat open floor of smooth golden sand with a few half-buried carved stone tiles recedes into the distance and fills the rest of the picture, completely empty and calm in the middle so cards placed on it stay readable; decorations only along the left and right edges: broken sandstone columns, small sphinx statues, clay jars and soft dunes. Keep every important element inside the central two thirds of the width. Soft even light, a little darker towards the top and bottom edges. No characters, no people, no animals, no cards, no text",
+   "palette": "golden sand, warm sandstone ochre, turquoise oasis water, deep orange and blue evening sky, green palms, no purple tint over the picture"
+  },
+  {
+   "src": "islands/ice.webp",
+   "fresh": true,
+   "kind": "opaque",
+   "ratio": [
+    2,
+    3
+   ],
+   "noun": "vertical battle stage background for a mobile card game",
+   "style_ref": "islands/ice.webp",
+   "style_note": "The attached image is the island this battle stage belongs to: copy its drawing style, ink line art, screentone shading and natural colours exactly and keep the same place and mood, but draw a NEW picture as described.",
+   "what": "the hall of an ice palace, seen from a high angle like a stage where two rows of playing cards will stand. Composition from top to bottom: the top fifth shows ice spires and a green aurora in the dark night sky; below it a wide flat open floor of smooth frozen lake ice with fine cracks and a light frost pattern recedes into the distance and fills the rest of the picture, completely empty and calm in the middle so cards placed on it stay readable; decorations only along the left and right edges: tall ice crystals and snow drifts. Keep every important element inside the central two thirds of the width. Soft even light, a little darker towards the top and bottom edges. No characters, no people, no animals, no cards, no text",
+   "palette": "icy pale blue, deep night blue, aurora green, white snow, no purple tint over the picture"
+  },
+  {
+   "src": "islands/sky.webp",
+   "fresh": true,
+   "kind": "opaque",
+   "ratio": [
+    2,
+    3
+   ],
+   "noun": "vertical battle stage background for a mobile card game",
+   "style_ref": "islands/sky.webp",
+   "style_note": "The attached image is the island this battle stage belongs to: copy its drawing style, ink line art, screentone shading and natural colours exactly and keep the same place and mood, but draw a NEW picture as described.",
+   "what": "a garden on a floating island high in the clouds, seen from a high angle like a stage where two rows of playing cards will stand. Composition from top to bottom: the top fifth shows golden domes and a waterfall falling into the clouds under a bright blue sky; below it a wide flat open floor of white marble tiles with soft green moss between them recedes into the distance and fills the rest of the picture, completely empty and calm in the middle so cards placed on it stay readable; decorations only along the left and right edges: fluffy clouds, small floating rocks and white flowers. Keep every important element inside the central two thirds of the width. Soft even light, a little darker towards the top and bottom edges. No characters, no people, no animals, no cards, no text",
+   "palette": "sky blue, white clouds, white marble, gold domes, fresh green moss, no purple tint over the picture"
+  },
+  {
+   "src": "islands/olympus.webp",
+   "fresh": true,
+   "kind": "opaque",
+   "ratio": [
+    2,
+    3
+   ],
+   "noun": "vertical battle stage background for a mobile card game",
+   "style_ref": "islands/olympus.webp",
+   "style_note": "The attached image is the island this battle stage belongs to: copy its drawing style, ink line art, screentone shading and natural colours exactly and keep the same place and mood, but draw a NEW picture as described.",
+   "what": "the white marble temple of the gods, seen from a high angle like a stage where two rows of playing cards will stand. Composition from top to bottom: the top fifth shows white columns, golden statues and a sunset sea; below it a wide flat open floor of polished white marble with a large golden circle inlaid in the floor recedes into the distance and fills the rest of the picture, completely empty and calm in the middle so cards placed on it stay readable; decorations only along the left and right edges: red roses, golden vases and white marble balustrades. Keep every important element inside the central two thirds of the width. Soft even light, a little darker towards the top and bottom edges. No characters, no people, no animals, no cards, no text",
+   "palette": "white marble, gold, warm sunset orange and pink, deep red roses, sea blue, no purple tint over the picture"
+  }
+ ],
+ "bases": [
+  {
+   "src": "islands/sm/rookie.webp",
+   "fresh": true,
+   "kind": "alpha",
+   "ratio": [
+    3,
+    2
+   ],
+   "margin": 0.02,
+   "noun": "game prop sprite",
+   "style_ref": "islands/rookie.webp",
+   "style_note": "The attached image is ONLY a drawing-style and colour reference: copy its ink line art, screentone shading and natural colours, but draw a new object.",
+   "what": "a flat round stone slab with a ring of short green grass and a few tiny clover flowers around its edge, seen from the front at a low angle, much wider than tall (about four times wider than its height), the spot where a playing card stands - nothing on top of it",
+   "palette": "warm sunset orange and gold, sea blue, fresh green grass, grey stone, soft pink blossoms"
+  },
+  {
+   "src": "islands/sm/beach.webp",
+   "fresh": true,
+   "kind": "alpha",
+   "ratio": [
+    3,
+    2
+   ],
+   "margin": 0.02,
+   "noun": "game prop sprite",
+   "style_ref": "islands/beach.webp",
+   "style_note": "The attached image is ONLY a drawing-style and colour reference: copy its ink line art, screentone shading and natural colours, but draw a new object.",
+   "what": "a low wide mound of golden sand with one small seashell and a thin line of white sea foam at its front edge, seen from the front at a low angle, much wider than tall (about four times wider than its height), the spot where a playing card stands - nothing on top of it",
+   "palette": "golden sand, turquoise and deep blue sea, bright sky blue, green palms, white foam"
+  },
+  {
+   "src": "islands/sm/sakura.webp",
+   "fresh": true,
+   "kind": "alpha",
+   "ratio": [
+    3,
+    2
+   ],
+   "margin": 0.02,
+   "noun": "game prop sprite",
+   "style_ref": "islands/sakura.webp",
+   "style_note": "The attached image is ONLY a drawing-style and colour reference: copy its ink line art, screentone shading and natural colours, but draw a new object.",
+   "what": "a low round heap of fallen pale pink cherry petals on a flat grey stone slab, seen from the front at a low angle, much wider than tall (about four times wider than its height), the spot where a playing card stands - nothing on top of it",
+   "palette": "deep night blue, vermilion red gate, grey stone, pale pink blossoms, warm lantern yellow"
+  },
+  {
+   "src": "islands/sm/neon.webp",
+   "fresh": true,
+   "kind": "alpha",
+   "ratio": [
+    3,
+    2
+   ],
+   "margin": 0.02,
+   "noun": "game prop sprite",
+   "style_ref": "islands/neon.webp",
+   "style_note": "The attached image is ONLY a drawing-style and colour reference: copy its ink line art, screentone shading and natural colours, but draw a new object.",
+   "what": "a low round dark metal pad with a thin glowing cyan and pink neon rim, seen from the front at a low angle, much wider than tall (about four times wider than its height), the spot where a playing card stands - nothing on top of it",
+   "palette": "night navy blue, cyan and hot pink neon, warm window yellow, dark glossy grey"
+  },
+  {
+   "src": "islands/sm/oasis.webp",
+   "fresh": true,
+   "kind": "alpha",
+   "ratio": [
+    3,
+    2
+   ],
+   "margin": 0.02,
+   "noun": "game prop sprite",
+   "style_ref": "islands/oasis.webp",
+   "style_note": "The attached image is ONLY a drawing-style and colour reference: copy its ink line art, screentone shading and natural colours, but draw a new object.",
+   "what": "a low wide mound of golden desert sand with two small carved stones half-buried in it, seen from the front at a low angle, much wider than tall (about four times wider than its height), the spot where a playing card stands - nothing on top of it",
+   "palette": "golden sand, warm sandstone ochre, turquoise oasis water, deep orange and blue evening sky, green palms"
+  },
+  {
+   "src": "islands/sm/ice.webp",
+   "fresh": true,
+   "kind": "alpha",
+   "ratio": [
+    3,
+    2
+   ],
+   "margin": 0.02,
+   "noun": "game prop sprite",
+   "style_ref": "islands/ice.webp",
+   "style_note": "The attached image is ONLY a drawing-style and colour reference: copy its ink line art, screentone shading and natural colours, but draw a new object.",
+   "what": "a low wide snow drift with a few small pale blue ice crystals, seen from the front at a low angle, much wider than tall (about four times wider than its height), the spot where a playing card stands - nothing on top of it",
+   "palette": "icy pale blue, deep night blue, aurora green, white snow"
+  },
+  {
+   "src": "islands/sm/sky.webp",
+   "fresh": true,
+   "kind": "alpha",
+   "ratio": [
+    3,
+    2
+   ],
+   "margin": 0.02,
+   "noun": "game prop sprite",
+   "style_ref": "islands/sky.webp",
+   "style_note": "The attached image is ONLY a drawing-style and colour reference: copy its ink line art, screentone shading and natural colours, but draw a new object.",
+   "what": "a small fluffy white cloud, wide and low, with a flat top, seen from the front at a low angle, much wider than tall (about four times wider than its height), the spot where a playing card stands - nothing on top of it",
+   "palette": "sky blue, white clouds, white marble, gold domes, fresh green moss"
+  },
+  {
+   "src": "islands/sm/olympus.webp",
+   "fresh": true,
+   "kind": "alpha",
+   "ratio": [
+    3,
+    2
+   ],
+   "margin": 0.02,
+   "noun": "game prop sprite",
+   "style_ref": "islands/olympus.webp",
+   "style_note": "The attached image is ONLY a drawing-style and colour reference: copy its ink line art, screentone shading and natural colours, but draw a new object.",
+   "what": "a low round white marble pedestal step with a thin gold rim, seen from the front at a low angle, much wider than tall (about four times wider than its height), the spot where a playing card stands - nothing on top of it",
+   "palette": "white marble, gold, warm sunset orange and pink, deep red roses, sea blue"
+  }
+ ],
+ "note": "10.11.2026: сцены боя по островам. Рисует Codex: python tools/art-restyle.py <файл с одним из списков> (режим fresh; src нужен только для имени и размера - брать сырой результат raw/*.png). Фон 2:3 уменьшается до 768x1152 (webp q70) в public/battle/<id>.webp, подиум обрезается по прозрачности и уменьшается до ширины 480 в public/battle/<id>-base.webp."
+}

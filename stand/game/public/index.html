@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>UWU</title>
+  <!-- значка сайта нет: без этой строки браузер сам просит /favicon.ico — лишний запрос через туннель и 404 в консоли -->
+  <link rel="icon" href="data:,">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    // Старые WebView (12.11.2026): на Huawei AGS5 (Android 12, Telegram) бой падал — «structuredClone is not defined».
+    // На телефонах без Google Play встроенный браузер годами не обновляется. Игра берёт из новинок только эти — для старых
+    // здесь замены, до запуска кода игры: structuredClone (Chrome 98) — копия через JSON (клонируется только состояние боя,
+    // а это данные из JSON сервера), .at у массивов и строк (Chrome 92), .findLast / .findLastIndex у массивов (Chrome 97),
+    // Object.hasOwn (Chrome 93; 20.11.2026 — им пользуется значок гильдии: без замены вкладка «Гильдия» падала бы),
+    // roundRect у холста (Chrome 99; 20.11.2026), replaceChildren у элементов (Chrome 86; 06.12.2026).
+    // 06.12.2026 (Xiaomi MI CC 9e, Android 10, основной бот): игра не открывалась вовсе — «Unexpected reserved word»: await
+    // на верхнем уровне модуля (i18n.js) Chrome до 89 не разбирает, теперь словарь ждёт boot.js. Нижняя граница — Chrome 85
+    // (в коде есть ||=). Новую функцию браузера в клиенте — сверять с этим списком (caniuse: Chrome ≥ 85), проверка —
+    // test/old-browsers.test.js.
+    (function () {
+      if (typeof window.structuredClone !== 'function') window.structuredClone = function (v) { return v === undefined ? v : JSON.parse(JSON.stringify(v)); };
+      function def(proto, name, fn) { if (!proto[name]) Object.defineProperty(proto, name, { value: fn, writable: true, configurable: true }); }
+      function at(i) { var n = this.length; i = Math.trunc(i) || 0; if (i < 0) i += n; return i < 0 || i >= n ? undefined : this[i]; }
+      def(Array.prototype, 'at', at);
+      def(String.prototype, 'at', at);
+      def(Array.prototype, 'findLastIndex', function (f, t) { for (var i = this.length - 1; i >= 0; i--) if (f.call(t, this[i], i, this)) return i; return -1; });
+      def(Array.prototype, 'findLast', function (f, t) { for (var i = this.length - 1; i >= 0; i--) if (f.call(t, this[i], i, this)) return this[i]; });
+      def(Object, 'hasOwn', function (o, k) { return Object.prototype.hasOwnProperty.call(Object(o), k); });
+      // roundRect у холста (Chrome 99): им рисуются приёмы Mythic в бою и картинки «Поделиться» — без замены рисунок падал
+      [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D].forEach(function (C) {
+        if (C) def(C.prototype, 'roundRect', function (x, y, w, h, r) {
+          r = Math.max(0, Math.min(typeof r === 'number' ? r : (r && r[0]) || 0, Math.abs(w) / 2, Math.abs(h) / 2));
+          this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r);
+          this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+        });
+      });
+      // replaceChildren (Chrome 86): им очищается слой эмоций в бою и собирается сцена в fx.js
+      [window.Element, window.DocumentFragment, window.Document].forEach(function (C) {
+        if (C) def(C.prototype, 'replaceChildren', function () { while (this.lastChild) this.removeChild(this.lastChild); this.append.apply(this, arguments); });
+      });
+    })();
+  </script>
+  <script>
+    // Ошибки у игроков (09.11.2026): сбои игры уходят на сервер (client/error, server/game/errors.js) — их видно в админке,
+    // вкладка «Ошибки у игроков». Ловим здесь, до кода игры: так придёт и то, из-за чего игра не запустилась.
+    // app.js добавляет, где был игрок (window.__uwuPlace), и сообщает о неожиданной перезагрузке (__uwuReport('reload', …)).
+    (function () {
+      var sent = 0, seen = {};
+      var tg = window.Telegram && window.Telegram.WebApp;
+      var report = window.__uwuReport = function (kind, msg, src, stack, place) {
+        try {
+          msg = String(msg || '').slice(0, 300);
+          if (!msg || sent >= 8 || seen[kind + msg] || /^Script error\.?$|ResizeObserver loop/.test(msg)) return;
+          var h = { 'content-type': 'application/json' };
+          if (tg && tg.initData) h['x-init-data'] = tg.initData;
+          else {
+            var u = new URLSearchParams(location.search).get('u');
+            try { u = u || localStorage.getItem('devUser'); } catch (e) {}
+            if (!u) return;
+            h['x-dev-user'] = u;
+          }
+          seen[kind + msg] = 1; sent++;
+          var s = document.querySelector('script[src*="/boot.js"]'); // версия кода — из адреса запуска игры (boot.js)
+          fetch('/api/client/error', { method: 'POST', headers: h, keepalive: true, body: JSON.stringify({
+            kind: kind, msg: msg, src: String(src || '').slice(0, 200), stack: String(stack || '').slice(0, 2000),
+            place: place || (window.__uwuPlace ? window.__uwuPlace() : 'загрузка'), ua: navigator.userAgent,
+            tg: tg ? (tg.platform + ' ' + tg.version) : '', ver: s ? (s.src.split('v=')[1] || '') : '' }) }).catch(function () {});
+        } catch (e) {}
+      };
+      // Код игры не загрузился (08.12.2026, основной бот: «Importing a module script failed.», где: загрузка — iPhone, Telegram
+      // iOS, игрок с плохой связью). Не скачался хоть один файл кода (boot.js, i18n.js, app.js и ~25 модулей за ним) — пропала
+      // связь или сервер перезапускается после выкладки, — и браузер запоминает неудачу до перезагрузки страницы: повторный
+      // import() в той же странице падает сразу, а игрок оставался на заставке «Загрузка…» навсегда. Теперь страница
+      // перезагружается сама — до трёх раз подряд (BOOT_GAPS; счёт — sessionStorage uwuBootTry, сбрасывает boot.js, когда
+      // app.js загрузился), потом на заставке — «Не удалось загрузить игру» и «Попробовать снова», а сбой — в «Ошибки у
+      // игроков». Сбой самого кода (не загрузки) сюда не попадает: он, как раньше, уходит в отчёт и заставка стоит.
+      var BOOT_GAPS = [1500, 4000, 8000], bootDone = false;
+      var bootNet = function (err) {
+        if (!err) return false;
+        if (err.boot) return true;
+        if (err.name === 'SyntaxError') return false;
+        return /importing a module|imported module|module script|failed to fetch|load failed|networkerror|network error/i.test(String(err.message || err));
+      };
+      var bootNote = function (text, btn) {
+        try {
+          var sp = document.getElementById('splash'), box = sp && sp.querySelector('.sp-text');
+          if (!box) return;
+          box.textContent = '';
+          var t = document.createElement('span');
+          t.className = btn ? 'sp-fail' : 'blink';
+          t.textContent = text;
+          box.appendChild(t);
+          if (!btn) return;
+          var bar = sp.querySelector('.sp-bar');
+          if (bar) bar.style.display = 'none';
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn primary sp-retry';
+          b.textContent = btn;
+          b.addEventListener('click', function () {
+            try { sessionStorage.removeItem('uwuBootTry'); } catch (e) {}
+            location.reload();
+          });
+          box.appendChild(b);
+        } catch (e) {}
+      };
+      window.__uwuBootFail = function (err) {
+        if (!bootNet(err)) return false;
+        if (bootDone) return true;
+        bootDone = true;
+        var en = window.__uwuLang === 'en', now = Date.now(), t = null, saved = false;
+        try { t = JSON.parse(sessionStorage.getItem('uwuBootTry') || 'null'); } catch (e) {}
+        if (!t || !(now - t.at < 180000)) t = { n: 0, at: now };
+        if (t.n < BOOT_GAPS.length) {
+          var gap = BOOT_GAPS[t.n];
+          t.n++; t.at = now;
+          try { sessionStorage.setItem('uwuBootTry', JSON.stringify(t)); saved = true; } catch (e) {}
+          if (saved) {
+            bootNote(en ? 'Connection lost — retrying…' : 'Связь пропала — пробую ещё раз…');
+            setTimeout(function () { location.reload(); }, gap);
+            return true;
+          }
+        }
+        // попытки кончились (или их негде считать) — сказать игроку и дать кнопку
+        report('promise', String(err.message || err), err.src || '', err.stack, 'загрузка');
+        bootNote(en ? 'Couldn’t load the game — check your connection' : 'Не удалось загрузить игру — проверь интернет',
+          en ? 'Try again' : 'Попробовать снова');
+        return true;
+      };
+      addEventListener('error', function (e) {
+        var el = e.target;
+        if (el && el !== window) {
+          // не скачался сам запуск игры — boot.js или модуль, который он грузит сразу (i18n.js): ошибка приходит на тег скрипта
+          if (el.tagName === 'SCRIPT' && /\/boot\.js/.test(el.src || '')) window.__uwuBootFail({ boot: true, message: 'Код игры не загрузился (boot.js)', src: '/boot.js' });
+          return; // не загрузилась картинка или видео — это не сюда
+        }
+        report('error', e.message, String(e.filename || '').replace(location.origin, '') + ':' + (e.lineno || 0) + ':' + (e.colno || 0), e.error && e.error.stack);
+      }, true);
+      addEventListener('unhandledrejection', function (e) {
+        var r = e.reason;
+        // shown — ошибку игры игрок уже увидел; AbortError / NotAllowedError — видео и звук до первого касания
+        if (r && (r.shown || r.name === 'AbortError' || r.name === 'NotAllowedError')) return;
+        report('promise', (r && r.message) || String(r), '', r && r.stack);
+      });
+    })();
+  </script>
+  <script>
+    // Состав карт и профиль — сразу, пока грузится и запускается код игры (app.js берёт готовые ответы в boot):
+    // через туннель каждый запрос — 0,3–0,9 с, раньше они шли по очереди и только после запуска кода.
+    (function () {
+      // Язык игры (public/i18n.js берёт его отсюда): ?lang=en|ru → выбор в настройках (localStorage uwuLang) → русский;
+      // AUTO_EN — английский сам всем, у кого Telegram не на русском (как AUTO_EN в i18n.js и server/i18n.js)
+      var AUTO_EN = false, L = 'ru', q = null, s = null;
+      try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+      try { s = localStorage.getItem('uwuLang'); if (q === 'en' || q === 'ru') localStorage.setItem('uwuLang', q); } catch (e) {}
+      if (q === 'en' || q === 'ru') L = q;
+      else if (s === 'en' || s === 'ru') L = s;
+      else if (AUTO_EN) {
+        try {
+          var lc = String((window.Telegram && Telegram.WebApp.initDataUnsafe.user || {}).language_code || navigator.language || 'ru').slice(0, 2).toLowerCase();
+          L = /^(ru|uk|be|kk|ky|uz|tg|az|hy|ka|mo|tt|ba|cv)$/.test(lc) ? 'ru' : 'en';
+        } catch (e) {}
+      }
+      window.__uwuLang = L;
+      try {
+        var json = function (r) { return r.json(); };
+        var B = window.__boot = { roster: fetch('/api/roster' + (L === 'en' ? '?lang=en' : '')).then(json) };
+        B.roster.catch(function () {});
+        var tg = window.Telegram && window.Telegram.WebApp;
+        if (tg && tg.initData) {
+          B.me = fetch('/api/me', { method: 'POST', headers: { 'content-type': 'application/json', 'x-lang': L, 'x-init-data': tg.initData }, body: '{}' })
+            .then(json).then(function (j) { if (j) j.__at = Date.now(); return j; });
+          B.me.catch(function () {});
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <!-- шрифты лежат в игре (public/fonts), без внешнего сервера -->
+  <link rel="preload" href="/fonts/golos-text-400-800-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/m-plus-rounded-1c-800-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/visuals/splash/art.webp?v=3" as="image" fetchpriority="high">
+  <link rel="preload" href="/visuals/logo.webp" as="image">
+  <!-- модули игры — сразу все, не дожидаясь, пока загрузится app.js (через туннель это экономит целый круг запросов);
+       новый import в app.js — добавить сюда -->
+  <link rel="modulepreload" href="/i18n.js">
+  <link rel="modulepreload" href="/anim-long.js">
+  <link rel="modulepreload" href="/anim-align.js">
+  <link rel="modulepreload" href="/swipe.js">
+  <link rel="modulepreload" href="/app.js">
+  <link rel="modulepreload" href="/fx.js">
+  <link rel="modulepreload" href="/tutorial.js">
+  <link rel="modulepreload" href="/scenes.js">
+  <link rel="modulepreload" href="/battle-fx.js">
+  <link rel="modulepreload" href="/battle-abilities.js">
+  <link rel="modulepreload" href="/battle-own.js">
+  <link rel="modulepreload" href="/battle-bosses.js">
+  <link rel="modulepreload" href="/sound.js">
+  <link rel="modulepreload" href="/icons.js">
+  <link rel="modulepreload" href="/cosmetics.js">
+  <link rel="modulepreload" href="/phase2.js">
+  <link rel="modulepreload" href="/guild.js">
+  <link rel="modulepreload" href="/guild-board.js">
+  <link rel="modulepreload" href="/guild-war.js">
+  <link rel="modulepreload" href="/items.js">
+  <link rel="modulepreload" href="/road.js">
+  <link rel="modulepreload" href="/what-for.js">
+  <link rel="modulepreload" href="/hit-preview.js">
+  <link rel="modulepreload" href="/bg-draw.js">
+  <script>
+    // английский словарь — сразу вместе с модулями (адрес с той же версией ?v=, что у i18n.js), иначе он начнёт
+    // грузиться только после запуска i18n.js — лишний круг запросов до первой отрисовки
+    (function () {
+      try {
+        if (window.__uwuLang !== 'en') return;
+        var a = document.querySelector('link[rel="modulepreload"][href*="/i18n.js"]');
+        var l = document.createElement('link');
+        l.rel = 'modulepreload'; l.href = a.href.replace('/i18n.js', '/i18n-en.js');
+        document.head.appendChild(l);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/fx.css">
+  <link rel="stylesheet" href="/battle.css">
+  <link rel="stylesheet" href="/visuals.css">
+  <link rel="stylesheet" href="/type.css">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/skin.css">
+</head>
+<body>
+  <div id="app">
+    <div class="boot">Загрузка…</div>
+  </div>
+  <div id="overlay"></div>
+  <div id="toast"></div>
+  <div id="splash" role="status" aria-label="Загрузка">
+    <div class="sp-art"><img src="/visuals/splash/art.webp?v=3" alt="" width="1152" height="2064" fetchpriority="high"><canvas class="sp-gl"></canvas></div>
+    <div class="sp-shade"></div>
+    <div class="sp-petals" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    <div class="sp-frame"></div>
+    <div class="sp-ui">
+      <img class="sp-logo" src="/visuals/logo.webp" alt="UWU — карточная игра" width="1000" height="326">
+      <div class="sp-desc" aria-hidden="true">Коллекционная карточная игра с тянками из разных аниме-версов</div>
+      <div class="sp-bar" aria-hidden="true"><i></i></div>
+      <div class="sp-text"><span class="blink">Загрузка…</span></div>
+    </div>
+  </div>
+  <script>
+    // английская заставка: тексты и логотип без русской подписи «карточная игра» (язык решён выше — window.__uwuLang)
+    if (window.__uwuLang === 'en') (function () {
+      try {
+        var s = document.getElementById('splash'), q = function (c) { return s.querySelector(c); };
+        s.setAttribute('aria-label', 'Loading');
+        q('.sp-text .blink').textContent = 'Loading…';
+        q('.sp-desc').textContent = 'A collectible card game with waifus from many anime verses';
+        var l = q('.sp-logo'); l.src = '/visuals/logo-mark.webp'; l.width = 800; l.height = 228; l.alt = 'UWU — card game';
+        document.querySelector('#app .boot').textContent = 'Loading…';
+        document.documentElement.lang = 'en';
+      } catch (e) {}
+    })();
+  </script>
+  <script src="/splash.js"></script>
+  <!-- запуск: boot.js ждёт язык и словарь (i18n.js loadLang), потом грузит app.js — await на верхнем уровне модуля не писать:
+  старые встроенные браузеры Android его не разбирают, и игра у них не открывается (06.12.2026) -->
+  <script type="module" src="/boot.js"></script>
+</body>
+</html>

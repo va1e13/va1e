@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- Страница, куда ЮKassa и lava.top возвращают игрока после оплаты (20.11.2026, server/game/money.js returnUrl):
+     ?o — номер заказа, b — бот, a — короткое имя мини-приложения, l — язык, s — ok / fail / cancel (у lava.top; ЮKassa
+     статус не передаёт — тогда нейтральный текст). Покупку выдаёт сервер сам (вебхук или опрос игры) — здесь только
+     «вернись в Telegram». Без вечных анимаций, подписи от 12 px, кнопка — 48 px. -->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>UWU</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #120a20; color: #f4eefc;
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { width: min(380px, calc(100% - 32px)); padding: 28px 22px 24px; border-radius: 20px; text-align: center;
+    background: linear-gradient(160deg, #2a1846, #1a0f2e 70%); box-shadow: inset 0 0 0 1.5px #4a2f73, 3px 4px 0 #0a0514; }
+  img { width: 96px; height: 96px; object-fit: contain; }
+  h1 { margin: 10px 0 6px; font-size: 24px; line-height: 1.2; }
+  p { margin: 0 0 20px; font-size: 15px; color: #d9cbef; }
+  a.btn { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 14px; font-weight: 800; font-size: 16px;
+    color: #fff; text-decoration: none; background: #ff2e88; box-shadow: 0 0 0 1.5px #160b2a, 2px 3px 0 1.5px #160b2a; }
+  /* нет имени бота (BOT_USERNAME) — кнопки «Открыть игру» нет: display выше иначе перебивал атрибут hidden (пустая полоса) */
+  a.btn[hidden] { display: none; }
+  small { display: block; margin-top: 14px; font-size: 12px; color: #a993c9; }
+  .fail h1 { color: #ffb3d4; }
+</style>
+</head>
+<body>
+<main id="m">
+  <img src="/visuals/logo-mark.webp" alt="UWU" width="192" height="192">
+  <h1 id="t"></h1>
+  <p id="d"></p>
+  <a class="btn" id="go" hidden></a>
+  <small id="o"></small>
+</main>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var en = q.get('l') === 'en';
+    var s = q.get('s') || '';
+    var T = en ? {
+      ok: ['Payment complete', 'Your purchase is already in the game. Go back to Telegram — it\'s waiting there.'],
+      fail: ['Payment failed', 'No money was taken. Go back to the game and try again.'],
+      cancel: ['Payment canceled', 'No money was taken. Go back to the game whenever you like.'],
+      any: ['Back to the game', 'If the payment went through, your purchase is already in the game — go back to Telegram.'],
+      go: 'Open the game', order: 'Order '
+    } : {
+      ok: ['Оплата прошла', 'Покупка уже в игре. Вернись в Telegram — она там.'],
+      fail: ['Оплата не прошла', 'Деньги не списаны. Вернись в игру и попробуй ещё раз.'],
+      cancel: ['Оплата отменена', 'Деньги не списаны. Вернись в игру, когда захочешь.'],
+      any: ['Возвращаемся в игру', 'Если оплата прошла, покупка уже в игре — вернись в Telegram.'],
+      go: 'Открыть игру', order: 'Заказ '
+    };
+    var k = s === 'ok' || s === 'fail' || s === 'cancel' ? s : 'any';
+    document.documentElement.lang = en ? 'en' : 'ru';
+    document.getElementById('t').textContent = T[k][0];
+    document.getElementById('d').textContent = T[k][1];
+    if (k === 'fail') document.getElementById('m').className = 'fail';
+    var b = q.get('b') || '', a = q.get('a') || '';
+    if (/^[A-Za-z0-9_]{3,40}$/.test(b)) {
+      var go = document.getElementById('go');
+      go.href = 'https://t.me/' + b + (/^[A-Za-z0-9_]{1,40}$/.test(a) ? '/' + a : '');
+      go.textContent = T.go;
+      go.hidden = false;
+    }
+    var o = q.get('o') || '';
+    if (/^o[0-9a-z]{6,30}$/.test(o)) document.getElementById('o').textContent = T.order + o;
+  })();
+</script>
+</body>
+</html>

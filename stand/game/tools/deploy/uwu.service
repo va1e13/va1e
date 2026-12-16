@@ -1,0 +1,17 @@
+[Unit]
+Description=UWU — сервер игры
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=uwu
+WorkingDirectory=/opt/uwu/app
+# .env (токен бота, туннель) сервер читает сам из /opt/uwu/app/.env
+ExecStart=/usr/local/bin/node --disable-warning=ExperimentalWarning server/index.js
+Restart=always
+RestartSec=3
+# при остановке — время закрыть базу
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

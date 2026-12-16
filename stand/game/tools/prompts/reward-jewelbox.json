@@ -1,0 +1,13 @@
+[
+ {
+  "src": "visuals/reward-jewelbox.webp",
+  "fresh": true,
+  "kind": "alpha",
+  "noun": "game reward icon",
+  "style_ref": "visuals/reward-chest.webp",
+  "style_note": "The attached image is a treasure chest from the same game. It is ONLY a drawing-style and colour reference: copy its thick near-black ink outline, flat violet, lilac, pink and gold colours and screentone shading exactly, but draw a NEW object - a round jewellery casket, not a chest.",
+  "what": "a small round jewellery casket seen from a three-quarter top view: deep violet lacquered body, a wide warm-gold rim around the lid and a small gold clasp in front, and ONE big faceted hot-pink gem set in the centre of the lid. Bold and simple - it belongs to the same family as the treasure chest in the reference image",
+  "extra": "It is shown small (about 72 px on screen): one bold simple silhouette, thick ink outline, flat saturated colours, very little screentone, no fine details, no flowers, no pearls, no filigree.",
+  "note": "12.11.2026: шкатулка награды за лучший остров сезона (окно сезона). Прежняя (07.11) была бледно-сиреневой с фиолетовым камнем и выпадала из наград игры. Сделано три варианта, взят второй — с розовой полосой и сиреневым дном, как у сундука. В игре адрес с ?v= (phase2.js): заменил картинку — подними число."
+ }
+]
