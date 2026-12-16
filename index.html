@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вкладка «Ёлка», стенд сравнения</title>
+<meta name="claude:search" content="Стенд для сравнения двух версий игровой вкладки «Ёлка» новогоднего ивента: исходная и перерисованная. Две колонки шириной с телефон на тёмном фиолетовом фоне, сверху кнопки выбора числа игрушек на ёлке гильдии. Кнопки «Подарить» и «Забрать награды» работают на данных-заглушках. Макет интерфейса, сравнение до и после.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=M+PLUS+Rounded+1c:wght@700;800&display=swap">
+<style>
+:root{ /* одна тёмная тема, как в игре; раскладка: шапка, полоса управления, два телефона рядом */
+  --bg:#0d0718;--panel:#1b1031;--line:#e4b4fc30;--text:#f4ecff;--muted:#b9a8dc;--accent:#ffd35c;--vio:#a565f2;
+  --f-display:'M PLUS Rounded 1c','Golos Text',system-ui,sans-serif;--f-body:'Golos Text',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:400 15px/1.5 var(--f-body)}
+main{max-width:900px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:20px}
+h1{margin:0;font:800 26px/1.15 var(--f-display);text-wrap:balance}
+header p{margin:6px 0 0;color:var(--muted);max-width:65ch}
+.bar{display:grid;gap:12px;padding:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);position:sticky;top:8px;z-index:5}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>span{font:700 12px/1 var(--f-display);color:var(--muted);min-width:74px}
+.bar button{min-height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:#261641;color:var(--text);font:700 13px/1 var(--f-display);font-variant-numeric:tabular-nums;cursor:pointer}
+.bar button[aria-pressed="true"]{background:var(--accent);color:#1b1031;border-color:var(--accent)}
+.bar button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.phones{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start}
+figure{margin:0;width:min(390px,100%);display:grid;gap:10px}
+figcaption b{display:block;font:800 16px/1.2 var(--f-display)}
+figcaption small{color:var(--muted);font-size:13px}
+.phone{border-radius:22px;overflow:hidden;border:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:calc(100% - 32px);padding:10px 16px;border-radius:12px;background:#0d0619;border:1px solid var(--accent);font:700 13px/1.3 var(--f-display);opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+.notes{padding:16px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.notes h2{margin:0 0 8px;font:800 16px/1.2 var(--f-display)}
+.notes ul{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--muted);max-width:70ch}
+.notes b{color:var(--text)}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Вкладка «Ёлка»: было и стало</h1>
+<p>Слева работает исходный код вкладки, справа код ёлки от Fable 5.2. Сервера игры здесь нет, обе берут одни и те же данные-заглушки.</p></header>
+<section class="bar" aria-label="Управление стендом">
+<div class="row"><span>Игрушек</span>
+<button type="button" id="n-none" data-n="none" aria-pressed="false">Без гильдии</button>
+<button type="button" id="n-0" data-n="0" aria-pressed="false">0</button>
+<button type="button" id="n-60" data-n="60" aria-pressed="false">60</button>
+<button type="button" id="n-175" data-n="175" aria-pressed="true">175</button>
+<button type="button" id="n-300" data-n="300" aria-pressed="false">300</button>
+<button type="button" id="n-520" data-n="520" aria-pressed="false">520</button></div>
+<div class="row"><span>Режим</span>
+<button type="button" id="bLite" aria-pressed="false">Облегчённый, без анимаций</button>
+<button type="button" id="bAgain">Показать появление заново</button></div>
+</section>
+<section class="phones">
+<figure><figcaption><b>Исходная вкладка</b><small>newyear.js 1100–1153 и skin.css 11018–11044 из базы</small></figcaption><div class="phone" id="pBase"></div></figure>
+<figure><figcaption><b>Ёлка Fable 5.2</b><small>патч из задания, тот же участок кода</small></figcaption><div class="phone" id="pFable"></div></figure>
+</section>
+<section class="notes"><h2>Что здесь настоящее, а что заглушка</h2>
+<ul>
+<li><b>Настоящее:</b> код отрисовки вкладки, подарка и выдачи наград в обеих колонках, стили вкладки, цвета и карточки ивента.</li>
+<li><b>Нет в облаке:</b> картинки старой ёлки tree.webp, на её месте рамка. Шарики поверх неё стоят там же, где в игре.</li>
+<li><b>Заглушки:</b> сервер, имена и аватарки согильдийцев, значки наград, вид кнопок. Размеры наград за ступени и снежинки за подарок условные.</li>
+<li><b>Не измерялось:</b> нагрузка и скорость. Их покажет только стенд игры на компьютере.</li>
+</ul></section>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const COMMON_CSS = "\n:host{display:block;--sk-ink:#0b0516;--sk-bg:#120a21;--sk-s3:#33205a;--sk-vio:#b97dff;--sk-vio2:#8a4bdc;--sk-hot:#ff5aa5;--sk-gold:#ffc94a;--sk-mint:#4be3b0;--sk-print:3px 3.5px 0 var(--sk-ink);--sk-out:cubic-bezier(.16,1,.3,1);--sk-pop:cubic-bezier(.3,1.45,.5,1);--mono:'M PLUS Rounded 1c','Golos Text',system-ui,sans-serif;--display:'M PLUS Rounded 1c','Golos Text',system-ui,sans-serif;--ny-gold:#ffd35c;--ny-ice:#7fd8ff;--ny-ice2:#3fa8ff;--ny-night:#1b1440;--ny-night2:#120b2c}\n#overlay{background:var(--sk-bg);font-family:'Golos Text',system-ui,sans-serif}\n.ny-body{padding:12px 12px 24px}\n.ny-sec{margin:0 0 14px}\n.ny-card{position:relative;margin:0 0 12px;padding:12px;border-radius:16px;background:linear-gradient(160deg,#2a1c58 0%,#1b1240 70%);box-shadow:inset 0 0 0 1.5px #c9b6ff33,var(--sk-print)}\n.ny-card p{margin:0 0 10px;font:500 13px/1.4 'Golos Text',system-ui,sans-serif;color:#e6dcff}\n.ny-card-h{display:flex;flex-direction:column;gap:3px;margin-bottom:9px}\n.ny-card-h b{font:800 15px/1.2 var(--display);color:#fff7ff}\n.ny-card-h small{font:600 12px/1.3 var(--display);color:#c9b9ec}\n.ny-load{padding:40px 10px;text-align:center;font:700 14px/1.3 var(--display);color:#c9b9ec}\n.ny-ck{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#0d0619;box-shadow:inset 0 0 0 1.5px #c9b6ff55;color:#0d0619}\n.ny-ck svg{width:16px;height:16px}\n.ny-rw{display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 4px;border-radius:10px;background:#0d0619b3;box-shadow:inset 0 0 0 1px #c9b6ff33;vertical-align:middle}\n.ny-rw>i{display:block;width:22px;height:22px;flex:none}\n.ny-rw>i img,.ny-rw>i svg{width:100%;height:100%;object-fit:contain}\n.ny-rw b{font:800 12.5px/1 var(--mono);color:#fff7ff}\n.ny-rw small{font:600 12px/1 var(--display);color:#c9b9ec}\n/* \u0437\u0430\u0433\u043b\u0443\u0448\u043a\u0438: \u043d\u0430\u0441\u0442\u043e\u044f\u0449\u0438\u0445 \u0441\u0442\u0438\u043b\u0435\u0439 \u043a\u043d\u043e\u043f\u043e\u043a \u0438 \u0430\u0432\u0430\u0442\u0430\u0440\u043e\u043a \u0438\u0433\u0440\u044b \u0432 \u043e\u0431\u043b\u0430\u043a\u0435 \u043d\u0435\u0442 */\n.btn{border:0;border-radius:12px;background:#33205a;color:#fff;font:800 14px/1 var(--display);cursor:pointer;box-shadow:var(--sk-print)}\n.btn.primary{background:linear-gradient(180deg,#c994ff 0%,#a565f2 52%,#8c4ae2 100%)}\n.btn.block{display:block;width:100%;min-height:46px}\n.btn[disabled]{opacity:.5;cursor:default}\n.btn:focus-visible{outline:2px solid #fff;outline-offset:2px}\n.ny-giftb svg{width:20px;height:20px}\n.ny-mav .card{display:grid;place-items:center;font:800 16px/1 var(--display);color:#fff}\n.ph{aspect-ratio:638/900;display:grid;place-items:center;border:2px dashed #c9b6ff66;border-radius:18px;background:#1b103180;text-align:center;padding:14px;box-sizing:border-box;font:600 12px/1.4 'Golos Text',system-ui,sans-serif;color:#c9b9ec}\n";
+const BASE_CSS = "/* ---------- \u0451\u043b\u043a\u0430 \u0433\u0438\u043b\u044c\u0434\u0438\u0438 ---------- */\n.ny-tree-art { position: relative; width: min(230px, 62vw); margin: 0 auto 14px; }\n.ny-tree-art > img { display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 14px #07031acc); }\n.ny-toys { position: absolute; left: 16%; right: 16%; top: 16%; bottom: 32%; pointer-events: none; }\n.ny-toys i { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 20%, var(--c) 60%); box-shadow: 0 0 0 1.5px var(--sk-ink);\n  left: var(--x); top: var(--y); transform: translate(-50%, -50%); }\n.ny-tree-cnt { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); display: flex; align-items: baseline; gap: 5px; padding: 5px 12px; border-radius: 999px;\n  background: #0d0619e6; box-shadow: inset 0 0 0 1.5px #ffd35c88, var(--sk-print); white-space: nowrap; }\n.ny-tree-cnt b { font: 800 18px/1 var(--mono); color: var(--ny-gold); }\n.ny-tree-cnt small { font: 700 12px/1 var(--display); color: #e6dcff; }\n.ny-tls { display: grid; gap: 6px; margin-bottom: 8px; }\n.ny-tl { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 12px; background: #0d061980; box-shadow: inset 0 0 0 1px #c9b6ff2a; }\n.ny-tl > em { min-width: 44px; font: 800 13px/1 var(--mono); font-style: normal; color: #c9b9ec; }\n.ny-tl.on { box-shadow: inset 0 0 0 1.5px #ffd35caa; }\n.ny-tl.on > em { color: var(--ny-gold); }\n.ny-tl.got { opacity: .65; }\n.ny-tl .ny-ck { margin-left: auto; background: var(--sk-mint); color: #0d2a1d; }\n.ny-mems { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }\n.ny-mems li { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; min-height: 48px; }\n.ny-mems li.empty { grid-template-columns: 1fr; text-align: center; font: 700 13px/1.2 var(--display); color: #c9b9ec; }\n.ny-mav { display: block; width: 40px; height: 40px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 2px var(--sk-ink); }\n.ny-mav .card { width: 100%; height: 100%; }\n.ny-mems b { font: 700 14px/1.2 var(--display); color: #fff7ff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.ny-giftb { min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; }\n.ny-giftb img { width: 22px; height: 22px; }\n.ny-given { display: inline-flex; align-items: center; gap: 4px; font: 700 12.5px/1 var(--display); color: #b8ffd9; }\n.ny-given svg { width: 15px; height: 15px; }\n";
+const FABLE_CSS = "/* ---------- \u0451\u043b\u043a\u0430 \u0433\u0438\u043b\u044c\u0434\u0438\u0438 ---------- */\n/* \u0401\u043b\u043a\u0430 \u2014 SVG \u043a\u043e\u0434\u043e\u043c (newyear.js, trScene). \u0414\u0432\u0438\u0436\u0435\u043d\u0438\u0435 \u0442\u043e\u043b\u044c\u043a\u043e \u0440\u0430\u0437\u043e\u0432\u043e\u0435: \u043f\u043e\u044f\u0432\u043b\u0435\u043d\u0438\u0435 \u043d\u043e\u0432\u044b\u0445 \u0448\u0430\u0440\u0438\u043a\u043e\u0432 \u0438 \u0441\u0442\u0443\u043f\u0435\u043d\u0435\u0439, \u0432\u0441\u043f\u044b\u0448\u043a\u0430 \u0441\u0442\u0443\u043f\u0435\u043d\u0438, \u043f\u043e\u043b\u0451\u0442 \u043f\u043e\u0434\u0430\u0440\u043a\u0430.\n   \u0412\u0441\u0435 @keyframes \u2014 nyTr*, \u043c\u0435\u043d\u044f\u044e\u0442 \u0442\u043e\u043b\u044c\u043a\u043e transform \u0438 opacity, \u0437\u0430\u043f\u043e\u043b\u043d\u0435\u043d\u0438\u0435 backwards: \u0434\u043e\u0438\u0433\u0440\u0430\u043b\u0430 \u2014 \u0432 document.getAnimations() \u043f\u0443\u0441\u0442\u043e.\n   :host(.lite) \u0438 \u00ab\u043c\u0435\u043d\u044c\u0448\u0435 \u0434\u0432\u0438\u0436\u0435\u043d\u0438\u044f\u00bb \u2014 \u0441\u0440\u0430\u0437\u0443 \u0438\u0442\u043e\u0433: \u043a\u043b\u0430\u0441\u0441\u044b \u043f\u043e\u044f\u0432\u043b\u0435\u043d\u0438\u044f \u0442\u0443\u0434\u0430 \u043d\u0435 \u0441\u0442\u0430\u0432\u044f\u0442\u0441\u044f (reduced() \u0432 newyear.js), \u043f\u0440\u0430\u0432\u0438\u043b\u043e \u0432 \u043a\u043e\u043d\u0446\u0435 \u2014 \u0441\u0442\u0440\u0430\u0445\u043e\u0432\u043a\u0430. */\n.ny-tree-art { position: relative; margin: 0 0 28px; padding: 10px 0 20px; border-radius: 20px;\n  background: radial-gradient(120% 78% at 50% 0%, #2d2070 0%, var(--ny-night) 58%, var(--ny-night2) 100%); box-shadow: inset 0 0 0 1.5px #7fd8ff3d, var(--sk-print); }\n.ny-tr-svg { display: block; width: min(300px, 100%); height: auto; margin: 0 auto; overflow: visible; }\n.ny-tr-toy, .ny-tr-bulb, .ny-tr-bow, .ny-tr-starin, .ny-tr-glow, .ny-tr-flare { transform-box: fill-box; transform-origin: 50% 50%; }\n.ny-tr-glow { opacity: .9; }\n.ny-tr-flare { opacity: 0; }\n/* \u0441\u0447\u0451\u0442\u0447\u0438\u043a \u0438\u0433\u0440\u0443\u0448\u0435\u043a \u2014 \u043b\u0430\u0442\u0443\u043d\u043d\u0430\u044f \u0431\u0438\u0440\u043a\u0430 \u043f\u043e\u0434 \u0451\u043b\u043a\u043e\u0439 */\n.ny-tree-cnt { position: absolute; left: 50%; bottom: -16px; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; padding: 8px 16px 8px 12px; border-radius: 999px;\n  background: #0d0619; box-shadow: inset 0 0 0 1.5px #ffd35c99, var(--sk-print); white-space: nowrap; }\n.ny-tree-cnt::before { content: ''; flex: none; width: 15px; height: 15px; border-radius: 50%; background: linear-gradient(135deg, #ff88c2 0 56%, #dc347f 56%); box-shadow: inset 0 0 0 1.5px #ffd9ec66; }\n.ny-tree-cnt b { display: inline-block; font: 800 20px/1 var(--mono); color: var(--ny-gold); }\n.ny-tree-cnt small { font: 700 13px/1 var(--display); color: #e6dcff; }\n/* \u043a\u0430\u0440\u0442\u043e\u0447\u043a\u0438 \u0432\u043a\u043b\u0430\u0434\u043a\u0438 \u0432 \u043d\u0430\u0440\u044f\u0434\u0435 \u0438\u0432\u0435\u043d\u0442\u0430: \u043d\u043e\u0447\u043d\u043e\u0439 \u0444\u043e\u043d, \u043f\u043e \u0432\u0435\u0440\u0445\u043d\u0435\u0439 \u043a\u0440\u043e\u043c\u043a\u0435 \u2014 \u0432\u0438\u0442\u043e\u0439 \u043b\u0430\u0442\u0443\u043d\u043d\u044b\u0439 \u043f\u0440\u043e\u0432\u043e\u0434 \u0433\u0438\u0440\u043b\u044f\u043d\u0434\u044b \u0438 \u043b\u0430\u043c\u043f\u043e\u0447\u043a\u0430-\u0437\u0432\u0435\u0437\u0434\u0430 \u043d\u0430 \u043d\u0451\u043c */\n.ny-tr-card { background: linear-gradient(165deg, #2c1e60 0%, #1c1342 62%, #160e36 100%); box-shadow: inset 0 0 0 1.5px #ffd35c3d, var(--sk-print); }\n.ny-tr-card::before { content: ''; position: absolute; left: 30px; right: 18px; top: -2px; height: 4px; border-radius: 2px; pointer-events: none;\n  background: repeating-linear-gradient(115deg, #ffd35c 0 4px, #8a5f14 4px 7px); box-shadow: 0 0 0 1.5px var(--sk-ink); }\n.ny-tr-card::after { content: ''; position: absolute; left: 13px; top: -10px; width: 16px; height: 19px; pointer-events: none;\n  background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-3 8 46 53'%3E%3Cpath d='M20 11 26 22 33 19 32 27 40 32 31 37 33 46 26 43 20 58 14 43 7 46 9 37 0 32 8 27 7 19 14 22Z' fill='%237fd8ff' stroke='%23160b2a' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M20 11 26 22 33 19 32 27 40 32 31 37 33 46 26 43 20 58Z' fill='%23160b2a' fill-opacity='.26'/%3E%3Cpath d='M20 11 14 22 20 32Z' fill='%23fff' fill-opacity='.62'/%3E%3C/svg%3E\") center / contain no-repeat; }\n/* \u0441\u0442\u0443\u043f\u0435\u043d\u0438: \u0441\u043b\u0435\u0432\u0430 \u0437\u043d\u0430\u0447\u043e\u043a \u0442\u043e\u0433\u043e, \u0447\u0442\u043e \u043d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0443\u043f\u0435\u043d\u0438 \u043f\u043e\u044f\u0432\u043b\u044f\u0435\u0442\u0441\u044f \u043d\u0430 \u0451\u043b\u043a\u0435 (\u0433\u0438\u0440\u043b\u044f\u043d\u0434\u0430, \u0431\u0430\u043d\u0442, \u043f\u043e\u0434\u0430\u0440\u043a\u0438, \u0437\u0432\u0435\u0437\u0434\u0430) */\n.ny-tls { display: grid; gap: 6px; margin-bottom: 8px; }\n.ny-tl { position: relative; display: flex; align-items: center; gap: 8px; padding: 7px 10px 7px 7px; border-radius: 13px; overflow: hidden; background: #0d061980; box-shadow: inset 0 0 0 1px #c9b6ff2a; }\n.ny-tr-ic { flex: none; box-sizing: border-box; width: 34px; height: 34px; padding: 5px; border-radius: 10px; background: #0d0619; box-shadow: inset 0 0 0 1.5px #c9b6ff33; opacity: .5; }\n.ny-tl.on .ny-tr-ic, .ny-tl.got .ny-tr-ic { opacity: 1; box-shadow: inset 0 0 0 1.5px #ffd35c99; }\n.ny-tl > em { flex: none; min-width: 32px; font: 800 14px/1 var(--mono); font-style: normal; color: #c9b9ec; }\n.ny-tr-rws { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; }\n.ny-tl.on { background: linear-gradient(90deg, #ffd35c24 0%, #0d061980 64%); box-shadow: inset 0 0 0 1.5px #ffd35caa; }\n.ny-tl.on > em { color: var(--ny-gold); }\n.ny-tl.got { opacity: .7; }\n.ny-tl .ny-ck { margin-left: auto; background: var(--sk-mint); color: #0d2a1d; }\n/* \u0432\u0441\u043f\u044b\u0448\u043a\u0430 \u0434\u043e\u0441\u0442\u0438\u0433\u043d\u0443\u0442\u043e\u0439 \u0441\u0442\u0443\u043f\u0435\u043d\u0438: \u0437\u0430\u0440\u0430\u043d\u0435\u0435 \u043d\u0430\u0440\u0438\u0441\u043e\u0432\u0430\u043d\u043d\u044b\u0439 \u0437\u043e\u043b\u043e\u0442\u043e\u0439 \u0431\u043b\u0438\u043a, \u0443 \u043d\u0435\u0433\u043e \u043c\u0435\u043d\u044f\u044e\u0442\u0441\u044f \u0442\u043e\u043b\u044c\u043a\u043e \u043f\u0440\u043e\u0437\u0440\u0430\u0447\u043d\u043e\u0441\u0442\u044c \u0438 \u0441\u0434\u0432\u0438\u0433 */\n.ny-tl.ny-tr-lit { animation: nyTrRow .7s var(--sk-out) backwards; }\n.ny-tl.ny-tr-lit::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;\n  background: linear-gradient(100deg, #ffd35c00 18%, #ffd35c73 42%, #fff6d0b3 50%, #ffd35c73 58%, #ffd35c00 82%);\n  animation: nyTrSheen .9s ease-out backwards; animation-delay: inherit; }\n/* \u043f\u043e\u0434\u0430\u0440\u043a\u0438 \u0441\u0435\u0433\u043e\u0434\u043d\u044f: \u0441\u043e\u0433\u0438\u043b\u044c\u0434\u0438\u0439\u0446\u044b \u043f\u043b\u0430\u0448\u043a\u0430\u043c\u0438, \u0441\u0447\u0451\u0442 \u2014 \u0448\u0430\u0440\u0438\u043a\u0430\u043c\u0438 \u0432 \u0443\u0433\u043b\u0443 \u043a\u0430\u0440\u0442\u043e\u0447\u043a\u0438 */\n.ny-tr-hp { position: relative; }\n.ny-tr-hp > b { padding-right: 66px; }\n.ny-tr-pips { position: absolute; right: 2px; top: 1px; display: flex; gap: 6px; }\n.ny-tr-pips i { width: 14px; height: 14px; border-radius: 50%; background: #0d0619; box-shadow: inset 0 0 0 1.5px #c9b6ff66; }\n.ny-tr-pips i.on { background: linear-gradient(135deg, #ff88c2 0 56%, #dc347f 56%); box-shadow: 0 0 0 1.5px var(--sk-ink); }\n.ny-mems { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }\n.ny-mems li { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; min-height: 52px; padding: 6px 8px; border-radius: 13px; background: #0d061966; box-shadow: inset 0 0 0 1px #c9b6ff24; }\n.ny-mems li.empty { grid-template-columns: 1fr; text-align: center; font: 700 13px/1.2 var(--display); color: #c9b9ec; }\n.ny-mav { display: block; width: 40px; height: 40px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 2px var(--sk-ink); }\n.ny-mav .card { width: 100%; height: 100%; }\n.ny-mems b { font: 700 14px/1.2 var(--display); color: #fff7ff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.ny-giftb { min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; }\n.ny-giftb img { width: 22px; height: 22px; }\n.ny-given { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px; font: 700 12.5px/1 var(--display); color: #b8ffd9; }\n.ny-given svg { width: 15px; height: 15px; }\n/* \u043b\u0435\u0442\u044f\u0449\u0430\u044f \u043f\u043e\u0441\u043b\u0435 \u00ab\u041f\u043e\u0434\u0430\u0440\u0438\u0442\u044c\u00bb \u0438\u0433\u0440\u0443\u0448\u043a\u0430 (WAAPI \u0432 newyear.js, trFly) */\n.ny-tr-fly { position: absolute; z-index: 3; width: 0; height: 0; pointer-events: none; }\n.ny-tr-fly > b { display: block; }\n.ny-tr-fly svg { display: block; width: 100%; height: 100%; overflow: visible; }\n/* \u0440\u0430\u0437\u043e\u0432\u044b\u0435 \u0430\u043d\u0438\u043c\u0430\u0446\u0438\u0438 */\n.ny-tr-in { animation: nyTrPop .46s var(--sk-pop) backwards; }\n.ny-tr-bump { animation: nyTrBump .5s var(--sk-out) backwards; }\n.ny-tr-fade { animation: nyTrFade .5s ease-out backwards; }\n.ny-tr-drop { animation: nyTrDrop .55s var(--sk-pop) backwards; }\n.ny-tr-glow.ny-tr-go { animation: nyTrGlow 1s ease-out backwards; }\n.ny-tr-flare.ny-tr-go { animation: nyTrFlare .9s ease-out backwards; }\n@keyframes nyTrPop { 0% { transform: scale(0); opacity: 0; } 55% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }\n@keyframes nyTrBump { 0% { transform: scale(1); } 35% { transform: scale(1.5); } 100% { transform: scale(1); } }\n@keyframes nyTrFade { 0% { opacity: 0; } 100% { opacity: 1; } }\n@keyframes nyTrDrop { 0% { transform: translateY(-16px); opacity: 0; } 55% { opacity: 1; } 100% { transform: translateY(0); opacity: 1; } }\n@keyframes nyTrGlow { 0% { transform: scale(.3); opacity: 0; } 45% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(1); opacity: .9; } }\n@keyframes nyTrFlare { 0% { transform: scale(.3); opacity: 0; } 30% { opacity: .9; } 100% { transform: scale(1.25); opacity: 0; } }\n@keyframes nyTrRow { 0% { transform: scale(1); } 35% { transform: scale(1.035); } 100% { transform: scale(1); } }\n@keyframes nyTrSheen { 0% { transform: translateX(-45%); opacity: 0; } 35% { opacity: 1; } 100% { transform: translateX(45%); opacity: 0; } }\n:host(.lite) .ny-tree [class*=\"ny-tr-\"], :host(.lite) .ny-tree .ny-tl::after { animation: none !important; }\n:host(.lite) .ny-tr-fly { display: none; }\n@media (prefers-reduced-motion: reduce) {\n  .ny-tree [class*=\"ny-tr-\"], .ny-tree .ny-tl::after { animation: none !important; }\n  .ny-tr-fly { display: none; }\n}\n";
+function makeBase(document, localStorage, performance, ctx) {
+
+  const V = 1;
+  const BULB = ['#ff5197', '#ff9846', '#45eaff', '#bc81ff', '#45f2ac', '#ff645e'];
+  const svg = (d, extra = '') => `<svg viewBox="0 0 24 24" aria-hidden="true"${extra}>${d}</svg>`;
+  const STAR = 'M20 11 26 22 33 19 32 27 40 32 31 37 33 46 26 43 20 58 14 43 7 46 9 37 0 32 8 27 7 19 14 22Z';
+  const MINI = 'M20 8 26 22 35 19 32 28 40 33 31 38 33 46 26 43 20 57 14 43 7 46 9 38 0 33 8 28 5 19 14 22Z';
+  const CHECK = svg('<path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/>');
+  const { S, api, esc, fmt, pl, IC, playerAva, toast, rewardToast, haptic, now, fx, sfx, $t } = ctx;
+  const R = () => S.roster?.ny || null;
+  const $ = (q) => document.querySelector(q);
+  const reduced = () => !!(fx.reduced || fx.lite || document.documentElement.classList.contains('lite'));
+  const badges = (r = {}) => { const out = []; if (r.nySnow) out.push({ ic: ctx.SNOW_IC, n: fmt(r.nySnow), t: pl(r.nySnow, 'снежинка', 'снежинки', 'снежинок') }); if (r.gtok) out.push({ ic: IC('gtoken'), n: fmt(r.gtok), t: $t('жетонов гильдии') }); return out; };
+  const badgeRow = (r, cls = '') => badges(r).map((b) => `<span class="ny-rw${cls ? ` ${cls}` : ''}"><i>${b.ic}</i><b>${b.n}</b><small>${b.t}</small></span>`).join('');
+  function draw() { const el = $('#overlay .ny-body'); if (el) el.innerHTML = ctx.post(tree()); }
+  function after() {}
+
+  // ---------- ёлка гильдии ----------
+  function tree() {
+    const C = R(), t = S.nyV?.tree;
+    if (!t) return `<div class="ny-load">${$t('Загружаем ёлку…')}</div>`;
+    if (!t.guild) {
+      return `<section class="ny-sec ny-tree"><div class="ny-tree-art"><img src="/visuals/ny/tree.webp?v=${V}" alt="" width="638" height="900" decoding="async"></div>
+        <div class="ny-card"><div class="ny-card-h"><b>${$t('Ёлка гильдии')}</b></div>
+          <p>${$t('Дари подарки согильдийцам: тебе — снежинки, ей — ещё больше, а на общей ёлке появляется игрушка. Ступени ёлки дают награды всем, кто дарил.')}</p>
+          <button class="btn primary ux-slash block" data-a="nyGo" data-t="guild"><span>${$t('Найти гильдию')}</span></button></div></section>`;
+    }
+    const L = C.tree.levels, max = L[L.length - 1].at;
+    const steps = t.levels.map((l) => `<div class="ny-tl${l.got ? ' got' : l.reached ? ' on' : ''}"><em>${fmt(l.at)}</em>${badgeRow(l.reward, 'sm')}${l.got ? `<i class="ny-ck">${CHECK}</i>` : ''}</div>`).join('');
+    const toys = Math.min(t.n, max);
+    // игрушки на ёлке — по мере игрушек гильдии: сверху вниз по треугольнику кроны, места — по золотому углу (не кучей)
+    const NB = Math.min(36, Math.round(toys / max * 36));
+    const balls = Array.from({ length: NB }, (_, i) => {
+      const y = (i + 0.5) / NB, w = 0.22 + 0.78 * y, x = 0.5 + (((i * 0.618034) % 1) - 0.5) * w * 0.9;
+      return `<i style="--x:${(x * 100).toFixed(1)}%;--y:${(y * 100).toFixed(1)}%;--c:${BULB[i % BULB.length]}"></i>`;
+    }).join('');
+    const sentAll = t.sent >= t.maxSent;
+    const canFrom = t.canFrom > now();
+    const mem = t.members.length ? t.members.map((m) => `<li><span class="ny-mav">${playerAva({ id: m.id, avatar: m.ava, photo: m.tgPhoto })}</span><b>${esc(m.nick)}</b>${m.given ? `<span class="ny-given">${CHECK}${$t('подарено')}</span>`
+      : `<button class="btn${sentAll || canFrom ? '' : ' primary'} ny-giftb" data-a="nyGift" data-id="${m.id}"${sentAll || canFrom ? ' disabled' : ''}>${IC('gift')}<span>${$t('Подарить')}</span></button>`}</li>`).join('')
+      : `<li class="empty"><span>${$t('В гильдии пока только ты')}</span></li>`;
+    return `<section class="ny-sec ny-tree">
+      <div class="ny-tree-art"><img src="/visuals/ny/tree.webp?v=${V}" alt="" width="638" height="900" decoding="async"><div class="ny-toys" aria-hidden="true">${balls}</div>
+        <div class="ny-tree-cnt"><b>${fmt(t.n)}</b><small>${pl(t.n, 'игрушка', 'игрушки', 'игрушек')}</small></div></div>
+      <div class="ny-card"><div class="ny-card-h"><b>${$t('Ступени ёлки')}</b><small>${t.mine >= t.minSent ? $t('ты подарила {0} — награды твои', t.mine) : $t('награды — тем, кто подарил хотя бы {0}: у тебя {1}', t.minSent, t.mine)}</small></div>
+        <div class="ny-tls">${steps}</div>
+        ${t.ready ? `<button class="btn primary ux-slash ux-hot block" data-a="nyTreeClaim"><span>${$t('Забрать награды ёлки')}</span></button>` : ''}</div>
+      <div class="ny-card"><div class="ny-card-h"><b>${$t('Подарки сегодня: {0} из {1}', t.sent, t.maxSent)}</b><small>${canFrom ? $t('дарить можно со вторых суток в гильдии') : $t('тебе +{0}, ей +{1} снежинок', C.snow.giftSent, C.snow.giftGot)}</small></div>
+        <ul class="ny-mems">${mem}</ul></div>
+    </section>`;
+  }
+  async function gift(d) {
+    const to = Number(d.id);
+    if (!Number.isSafeInteger(to)) return;
+    let r;
+    try { r = await api('ny/gift', { to }); } catch { return; }
+    if (S.nyV) S.nyV.tree = r.tree;
+    haptic('light');
+    sfx?.('gift');
+    toast($t('Подарок отправлен: +{0} снежинок, игрушка — на ёлку', r.snow));
+    draw();
+    if (r.path?.length) after({ path: r.path });
+  }
+  async function treeClaim() {
+    let r;
+    try { r = await api('ny/tree/claim', {}); } catch { return; }
+    if (S.nyV) S.nyV.tree = r.tree;
+    const all = r.got.reduce((acc, g) => { for (const k in g) if (typeof g[k] === 'number') acc[k] = (acc[k] || 0) + g[k]; return acc; }, {});
+    rewardToast(badges(all).map((b) => `${b.n} ${b.t}`).join(' · '), $t('Награды ёлки'), 'gift');
+    draw();
+  }
+
+  return { tree, gift, treeClaim, draw };
+}
+function makeFable(document, localStorage, performance, ctx) {
+
+  const V = 1;
+  const BULB = ['#ff5197', '#ff9846', '#45eaff', '#bc81ff', '#45f2ac', '#ff645e'];
+  const svg = (d, extra = '') => `<svg viewBox="0 0 24 24" aria-hidden="true"${extra}>${d}</svg>`;
+  const STAR = 'M20 11 26 22 33 19 32 27 40 32 31 37 33 46 26 43 20 58 14 43 7 46 9 37 0 32 8 27 7 19 14 22Z';
+  const MINI = 'M20 8 26 22 35 19 32 28 40 33 31 38 33 46 26 43 20 57 14 43 7 46 9 38 0 33 8 28 5 19 14 22Z';
+  const CHECK = svg('<path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/>');
+  const { S, api, esc, fmt, pl, IC, playerAva, toast, rewardToast, haptic, now, fx, sfx, $t } = ctx;
+  const R = () => S.roster?.ny || null;
+  const $ = (q) => document.querySelector(q);
+  const reduced = () => !!(fx.reduced || fx.lite || document.documentElement.classList.contains('lite'));
+  const badges = (r = {}) => { const out = []; if (r.nySnow) out.push({ ic: ctx.SNOW_IC, n: fmt(r.nySnow), t: pl(r.nySnow, 'снежинка', 'снежинки', 'снежинок') }); if (r.gtok) out.push({ ic: IC('gtoken'), n: fmt(r.gtok), t: $t('жетонов гильдии') }); return out; };
+  const badgeRow = (r, cls = '') => badges(r).map((b) => `<span class="ny-rw${cls ? ` ${cls}` : ''}"><i>${b.ic}</i><b>${b.n}</b><small>${b.t}</small></span>`).join('');
+  function draw() { const el = $('#overlay .ny-body'); if (el) el.innerHTML = ctx.post(tree()); }
+  function after() {}
+
+  // ---------- ёлка гильдии ----------
+  // Ёлка нарисована кодом (SVG) в стилистике бота: сиреневая заливка в два тона с жёсткой границей, контур тушью, белые блики-грани.
+  // Наряд — по игрушкам гильдии: шарики (первые — по одному на игрушку, дальше реже); на 60 — гирлянда «Полярная», на 150 — банты,
+  // на 300 — подарки под ёлкой, на 500 — загорается звезда. Движение только разовое (trPlan, trFly): в покое на вкладке ничего не идёт.
+  // Геометрия посчитана заранее и вшита постоянными — в игре ничего не считается.
+  const TR_INK = '#160b2a';
+  const TR_TOY = ['#ff5197', '#ffd35c', '#45eaff', '#45f2ac', '#ff9846', '#fff7ff'];
+  const TR_TIER = ['M150 58Q163.4 92.8 198 114Q186 101.8 174 121.5Q162 106.8 150 124Q138 106.8 126 121.5Q114 101.8 102 114Q136.6 92.8 150 58Z','M150 92Q170.2 137.2 222 166Q207.6 153.2 193.2 172.4Q178.8 158 164.4 175.6Q150 159.6 135.6 175.6Q121.2 158 106.8 172.4Q92.4 153.2 78 166Q129.8 137.2 150 92Z','M150 138Q176.9 189 246 222Q230 208.8 214 227.6Q198 213.2 182 230.9Q166 215.4 150 232Q134 215.4 118 230.9Q102 213.2 86 227.6Q70 208.8 54 222Q123.1 189 150 138Z','M150 188Q183.6 243.7 270 280Q252.9 266.4 235.7 284.9Q218.6 270.5 201.4 288.2Q184.3 273 167.1 289.8Q150 273.8 132.9 289.8Q115.7 273 98.6 288.2Q81.4 270.5 64.3 284.9Q47.1 266.4 30 280Q116.4 243.7 150 188Z'];
+  const TR_CAST = ['M150 67Q163.4 101.8 198 123Q186 110.8 174 130.5Q162 115.8 150 133Q138 115.8 126 130.5Q114 110.8 102 123Q136.6 101.8 150 67Z','M150 101Q170.2 146.2 222 175Q207.6 162.2 193.2 181.4Q178.8 167 164.4 184.6Q150 168.6 135.6 184.6Q121.2 167 106.8 181.4Q92.4 162.2 78 175Q129.8 146.2 150 101Z','M150 147Q176.9 198 246 231Q230 217.8 214 236.6Q198 222.2 182 239.9Q166 224.4 150 241Q134 224.4 118 239.9Q102 222.2 86 236.6Q70 217.8 54 231Q123.1 198 150 147Z'];
+  const TR_HI = 'M145.2 71.2Q133.7 96.4 111.6 113Q137 102.4 145.2 71.2ZM142.8 109.2Q125.5 141.9 92.4 165Q130.6 149.7 142.8 109.2ZM140.4 157.4Q117.4 194.3 73.2 221Q124.1 203.1 140.4 157.4ZM138 209.1Q109.2 249.4 54 279Q117.6 259 138 209.1Z';
+  const TR_HATCH = 'M167.3 94l3.4 6m-6.2 -1.8l2.9 5.4M176.9 106l3.4 6m-6.2 -1.8l2.9 5.4M159.6 109.6l3.4 6m-6.2 -1.8l2.9 5.4M175.9 138.8l5 7.8m-9.4 -2.3l4.3 7M190.3 154.4l5 7.8m-9.4 -2.3l4.3 7M164.4 159.1l5 7.8m-9.4 -2.3l4.3 7M184.6 190.8l6.7 8.8m-12.5 -2.6l5.8 7.9M203.8 208.4l6.7 8.8m-12.5 -2.6l5.8 7.9M169.2 213.7l6.7 8.8m-12.5 -2.6l5.8 7.9M193.2 245.6l8.4 9.6m-15.6 -2.9l7.2 8.6M217.2 264.8l8.4 9.6m-15.6 -2.9l7.2 8.6M174 270.6l8.4 9.6m-15.6 -2.9l7.2 8.6';
+  const TR_WIRE = 'M108 115Q150 148 192 115M84 167Q150 200 216 167M60 223Q150 256 240 223';
+  const TR_SKY = 'M28 34.5Q28 40 33.5 40Q28 40 28 45.5Q28 40 22.5 40Q28 40 28 34.5ZM264 23.5Q264 30 270.5 30Q264 30 264 36.5Q264 30 257.5 30Q264 30 264 23.5ZM240 90Q240 94 244 94Q240 94 240 98Q240 94 236 94Q240 94 240 90ZM50 108Q50 112 54 112Q50 112 50 116Q50 112 46 112Q50 112 50 108ZM20 188.5Q20 192 23.5 192Q20 192 20 195.5Q20 192 16.5 192Q20 192 20 188.5ZM282 167.5Q282 172 286.5 172Q282 172 282 176.5Q282 172 277.5 172Q282 172 282 167.5ZM72 18.5Q72 22 75.5 22Q72 22 72 25.5Q72 22 68.5 22Q72 22 72 18.5ZM212 19Q212 22 215 22Q212 22 212 25Q212 22 209 22Q212 22 212 19Z';
+  const TR_DOTS = 'M38.3 72a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0ZM256.3 132a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0ZM28.6 152a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM272.4 224a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM14.5 252a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0ZM244.6 58a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM92.7 50a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0ZM282.6 264a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM118.8 18a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0ZM188.8 52a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z';
+  const TR_GOLD = 'M86 78Q86 84 92 84Q86 84 86 90Q86 84 80 84Q86 84 86 78ZM216 64.5Q216 70 221.5 70Q216 70 216 75.5Q216 70 210.5 70Q216 70 216 64.5ZM38 227Q38 232 43 232Q38 232 38 237Q38 232 33 232Q38 232 38 227ZM266 200Q266 206 272 206Q266 206 266 212Q266 206 260 206Q266 206 266 200ZM114 32Q114 36 118 36Q114 36 114 40Q114 36 110 36Q114 36 114 32ZM188 24Q188 28 192 28Q188 28 188 32Q188 28 184 28Q188 28 188 24ZM234 146.5Q234 150 237.5 150Q234 150 234 153.5Q234 150 230.5 150Q234 150 234 146.5ZM60 156.5Q60 160 63.5 160Q60 160 60 163.5Q60 160 56.5 160Q60 160 60 156.5Z';
+  const TR_BULBS = [[129,135.9],[150,140],[171,135.9],[110.4,186.1],[136.8,191.3],[163.2,191.3],[189.6,186.1],[90,240.7],[120,246.2],[150,248],[180,246.2],[210,240.7]];
+  const TR_BOWS = [[107,114],[217,166],[59,222]];
+  // места шариков в порядке появления: каждое следующее — самое дальнее от занятых, поэтому ёлка наряжена ровно при любом их числе
+  const TR_SEATS = [[158.3,150],[234.8,274],[96.8,274],[165.8,242],[105,200],[145.5,84],[211.5,212],[111.8,154],[138.8,274],[175.5,188],[194.3,270],[175.5,108],[194.3,158],[132.8,242],[124.5,108],[136.5,204],[183,216],[167.3,270],[107.3,246],[150,184],[87,216],[118.5,220],[194.3,246],[134.3,150],[215.3,262],[117.8,266],[124.5,188],[195,200],[163.5,204],[157.5,100],[87.8,258],[180.8,146],[139.5,100],[152.3,262],[135.8,258],[168.8,162],[121.5,204]];
+  const TR_DEFS = `<defs><linearGradient id="nyTrF" x1="0" y1="0" x2="1" y2=".45"><stop offset=".6" stop-color="#d6adff"/><stop offset=".6" stop-color="#9a5cec"/></linearGradient>`
+    + `<linearGradient id="nyTrP" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#ff88c2"/><stop offset=".55" stop-color="#dc347f"/></linearGradient>`
+    + `<radialGradient id="nyTrGl"><stop offset="0" stop-color="#fff6d0" stop-opacity=".95"/><stop offset=".45" stop-color="#ffd35c" stop-opacity=".5"/><stop offset="1" stop-color="#ffd35c" stop-opacity="0"/></radialGradient>`
+    + [1, 2, 3].map((k) => `<clipPath id="nyTrC${k}"><path d="${TR_TIER[k]}"/></clipPath>`).join('')
+    + `<g id="nyTrBall"><rect x="-2" y="-8.6" width="4" height="3.8" rx=".9" fill="#ffd35c" stroke="${TR_INK}" stroke-width="1.3"/><circle r="5.6" fill="currentColor" stroke="${TR_INK}" stroke-width="2"/><path d="M4.9-2.8A5.6 5.6 0 0 1-2.8 4.9Z" fill="${TR_INK}" fill-opacity=".3"/><ellipse cx="-2.1" cy="-2.3" rx="1.7" ry="1" transform="rotate(-40 -2.1 -2.3)" fill="#fff"/></g>`
+    + `<g id="nyTrBulb"><rect x="-2.1" y="-11.6" width="4.2" height="4.4" rx=".8" fill="#ffd35c" stroke="${TR_INK}" stroke-width="1.3"/><g transform="scale(.34) translate(-20 -33)"><path d="${MINI}" fill="currentColor" stroke="${TR_INK}" stroke-width="5.6" stroke-linejoin="round"/><path d="M20 8 26 22 35 19 32 28 40 33 31 38 33 46 26 43 20 57Z" fill="${TR_INK}" fill-opacity=".28"/><path d="M20 8 14 22 20 31Z" fill="#fff" fill-opacity=".6"/></g></g>`
+    + `<g id="nyTrTop"><path d="${STAR}" fill="currentColor" stroke="${TR_INK}" stroke-width="3.6" stroke-linejoin="round"/><path d="M20 11 26 22 33 19 32 27 40 32 31 37 33 46 26 43 20 58Z" fill="${TR_INK}" fill-opacity=".26"/><path d="M20 11 14 22 20 32Z" fill="#fff" fill-opacity=".62"/></g>`
+    + `<g id="nyTrBow" stroke="${TR_INK}" stroke-width="1.8" stroke-linejoin="round"><path d="M-1 2-8 13-3.4 10.4-.6 13 1 3ZM1 2 8 13 3.4 10.4.6 13Z" fill="#dc347f"/><path d="M0 0C-4-9-14-9-13 0-14 8-4 7 0 0ZM0 0C4-9 14-9 13 0 14 8 4 7 0 0Z" fill="url(#nyTrP)"/><circle r="3.2" fill="#ff88c2"/><circle cx="-.9" cy="-.9" r=".9" fill="#fff" stroke="none"/></g>`
+    + `<g id="nyTrGift" stroke="${TR_INK}" stroke-linejoin="round"><path d="M2 11h26v19H2z" fill="currentColor" stroke-width="2.2"/><path d="M18 11h10v19H18z" fill="${TR_INK}" fill-opacity=".24" stroke="none"/><path d="M12 11h6v19h-6z" fill="#ffd35c" stroke-width="1.4"/><path d="M0 5h30v7H0z" fill="currentColor" stroke-width="2.2"/><path d="M12 5h6v7h-6z" fill="#ffd35c" stroke-width="1.4"/><path d="M15 5C10-3 2-1 6 5ZM15 5C20-3 28-1 24 5Z" fill="#ffd35c" stroke-width="1.6"/><path d="M4.6 14.5v11" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/></g></defs>`;
+  // значок ступени в карточке — то, что на этой ступени появляется на ёлке: [рисунок, viewBox, цвет]
+  const TR_STEP = [['nyTrBulb', '-10 -13 20 23', '#45eaff'], ['nyTrBow', '-16 -11 32 27', ''], ['nyTrGift', '-3 -4 36 37', '#ff5aa5'], ['nyTrTop', '-4 7 48 55', '#ffd35c']];
+  const TR_FLY = 720; // полёт подаренной игрушки, мс
+  // сколько шариков на ёлке при n игрушках гильдии: первые — по одному на игрушку, дальше реже (корень), все места — на последней ступени
+  const trShown = (n, max) => Math.max(0, Math.min(n, TR_SEATS.length, Math.round(TR_SEATS.length * Math.sqrt(Math.min(n, max) / max))));
+  // прошлое число игрушек, которое игрок видел на ёлке, — localStorage «uwuNyTr:<игрок>»; trMem — на случай, когда localStorage закрыт
+  let trMem = null, trFx = null, trGiftFrom = null, trGot = null;
+  const trKey = () => `uwuNyTr:${S.me?.id ?? S.me?.uid ?? 0}`;
+  const trSeen = () => {
+    if (trMem != null) return trMem;
+    try { const v = localStorage.getItem(trKey()); if (v != null && v !== '') return Math.max(0, Math.floor(Number(v)) || 0); } catch {}
+    return null;
+  };
+  const trSave = (n) => { trMem = n; try { localStorage.setItem(trKey(), String(n)); } catch {} };
+  // Разовое появление. Игрушек стало больше, чем игрок видел, — новые шарики и новые ступени появляются один раз. План живёт в trFx,
+  // пока не доиграет: окно перерисовывается целиком (draw), и повторная отрисовка продолжает ту же анимацию с того же места
+  // (отрицательная задержка), а не запускает её снова. В облегчённом режиме и при «меньше движения» плана нет — сразу итог.
+  function trPlan(t, max) {
+    const seen = trSeen();
+    if (seen !== t.n) {
+      trSave(t.n);
+      trFx = null;
+      const was = seen ?? 0;
+      if (!reduced() && t.n > was) {
+        const from = trShown(was, max), to = trShown(t.n, max), gift = !!trGiftFrom && to > 0;
+        const t0 = gift ? TR_FLY - 60 : 320, step = Math.min(70, 900 / Math.max(1, to - from));
+        const t1 = t0 + (gift ? 0 : (to - from) * step * 0.6);
+        let j = 0;
+        const lv = t.levels.map((l) => (l.at > was && l.at <= t.n ? Math.round(t1 + 160 + 260 * j++) : -1));
+        // подарок: игрушка летит на новое место, а если мест не прибавилось — на одно из занятых, каждый раз на другое
+        const land = !gift ? -1 : to > from ? to - 1 : Math.floor(((t.n * 0.618034) % 1) * to);
+        trFx = { at: performance.now(), n: t.n, from, gift, t0, step, lv, land, bump: gift && to === from, end: Math.max(t1, ...lv) + 1500 };
+      }
+    }
+    if (!trFx || trFx.n !== t.n || reduced()) return (trFx = null);
+    const el = performance.now() - trFx.at;
+    if (el > trFx.end) return (trFx = null);
+    return { ...trFx, el };
+  }
+  // сцена: n — шариков на ёлке, lv — достигнутые ступени [гирлянда, банты, подарки, звезда], fx — разовое появление или null
+  function trScene(n, lv, fx) {
+    const dl = (ms) => `animation-delay:${Math.round(ms - fx.el)}ms`;
+    const fresh = (k) => (fx && fx.lv[k] >= 0 ? fx.lv[k] : -1);
+    const cls = (k, c) => (fresh(k) >= 0 ? ` ${c}` : '');
+    const st = (k, add = 0) => (fresh(k) >= 0 ? ` style="${dl(fresh(k) + add)}"` : '');
+    const pine = [3, 2, 1, 0].map((k) => `<path d="${TR_TIER[k]}" fill="url(#nyTrF)" stroke="${TR_INK}" stroke-width="3" stroke-linejoin="round"/>${k ? `<path d="${TR_CAST[k - 1]}" clip-path="url(#nyTrC${k})" fill="${TR_INK}" fill-opacity=".32"/>` : ''}`).join('');
+    const garland = !lv[0] ? '' : `<path class="ny-tr-wire${cls(0, 'ny-tr-fade')}"${st(0)} d="${TR_WIRE}" fill="none" stroke="${TR_INK}" stroke-width="4" stroke-linecap="round"/><path class="ny-tr-wire${cls(0, 'ny-tr-fade')}"${st(0)} d="${TR_WIRE}" fill="none" stroke="#ffd35c" stroke-width="1.7" stroke-dasharray="3.2 2.6"/>`
+      + TR_BULBS.map(([x, y], i) => `<use class="ny-tr-bulb${cls(0, 'ny-tr-in')}" href="#nyTrBulb" x="${x}" y="${y}" style="color:${BULB[i % BULB.length]}${fresh(0) >= 0 ? `;${dl(fresh(0) + 120 + i * 45)}` : ''}"/>`).join('');
+    const bows = !lv[1] ? '' : TR_BOWS.map(([x, y], i) => `<use class="ny-tr-bow${cls(1, 'ny-tr-in')}" href="#nyTrBow" x="${x}" y="${y}"${st(1, i * 110)}/>`).join('');
+    const gifts = !lv[2] ? '' : `<g class="ny-tr-gifts${cls(2, 'ny-tr-drop')}"${st(2)}><use href="#nyTrGift" transform="translate(50 274) scale(1.2)" style="color:#ff5aa5"/><use href="#nyTrGift" transform="translate(206 288) scale(.78)" style="color:#b97dff"/><use href="#nyTrGift" transform="translate(174 280) scale(1)" style="color:#7fd8ff"/></g>`;
+    const toys = TR_SEATS.slice(0, n).map(([x, y], i) => {
+      const land = !!fx && fx.land === i, isNew = !!fx && i >= fx.from;
+      const c = isNew ? ' ny-tr-in' : land && fx.bump ? ' ny-tr-bump' : '';
+      return `<use class="ny-tr-toy${c}${land ? ' ny-tr-land' : ''}" href="#nyTrBall" x="${x}" y="${y}" style="color:${TR_TOY[i % TR_TOY.length]}${c ? `;${dl(fx.t0 + (isNew ? (i - fx.from) * fx.step : 0))}` : ''}"/>`;
+    }).join('');
+    // вспышка новой ступени — заранее нарисованная звезда-свечение: меняются только прозрачность и масштаб, в покое её нет в разметке
+    const lit = fx ? fx.lv.filter((v) => v >= 0) : [];
+    const flare = lit.length ? `<g transform="translate(150 166) scale(5.2) translate(-20 -33)"><path class="ny-tr-flare ny-tr-go" style="${dl(Math.min(...lit))}" d="${STAR}" fill="url(#nyTrGl)"/></g>` : '';
+    return `<svg class="ny-tr-svg" viewBox="0 0 300 328" aria-hidden="true">${TR_DEFS}
+      <circle cx="150" cy="174" r="132" fill="#2c1f6e" fill-opacity=".55"/><circle cx="150" cy="174" r="100" fill="#382a86" fill-opacity=".5"/>
+      <path d="${TR_SKY}" fill="#7fd8ff" fill-opacity=".85"/><path d="${TR_DOTS}" fill="#fff" fill-opacity=".55"/>
+      ${lv[3] ? `<path class="ny-tr-gold${cls(3, 'ny-tr-fade')}"${st(3, 200)} d="${TR_GOLD}" fill="#ffd35c"/><circle class="ny-tr-glow${cls(3, 'ny-tr-go')}"${st(3)} cx="150" cy="40" r="46" fill="url(#nyTrGl)"/>` : ''}
+      <path d="M14 311Q70 291 150 297Q232 289 286 311Q296 324 150 324Q4 324 14 311Z" fill="#f2f8ff" stroke="${TR_INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M150 324Q296 324 286 311Q272 303 252 299Q258 313 150 315Q66 315 34 311Q8 324 150 324Z" fill="#9fd6ff"/>
+      <path d="M137 280h26v24h-26z" fill="#8a45a8" stroke="${TR_INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M152 281.3h9.7v21.4H152z" fill="${TR_INK}" fill-opacity=".3"/>
+      ${pine}<path d="${TR_HI}" fill="#fff" fill-opacity=".42"/><path d="${TR_HATCH}" fill="none" stroke="${TR_INK}" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>
+      ${garland}${toys}${bows}
+      <g transform="translate(135.2 15.6) scale(.74)"><use class="ny-tr-starin${cls(3, 'ny-tr-in')}" href="#nyTrTop" style="color:${lv[3] ? '#ffd35c' : '#5b3d9e'}${fresh(3) >= 0 ? `;${dl(fresh(3))}` : ''}"/></g>
+      ${gifts}${flare}</svg>`;
+  }
+  function tree() {
+    const C = R(), t = S.nyV?.tree;
+    if (!t) return `<div class="ny-load">${$t('Загружаем ёлку…')}</div>`;
+    if (!t.guild) {
+      return `<section class="ny-sec ny-tree"><div class="ny-tree-art">${trScene(0, [], null)}</div>
+        <div class="ny-card ny-tr-card"><div class="ny-card-h"><b>${$t('Ёлка гильдии')}</b></div>
+          <p>${$t('Дари подарки согильдийцам: тебе — снежинки, ей — ещё больше, а на общей ёлке появляется игрушка. Ступени ёлки дают награды всем, кто дарил.')}</p>
+          <button class="btn primary ux-slash block" data-a="nyGo" data-t="guild"><span>${$t('Найти гильдию')}</span></button></div></section>`;
+    }
+    const L = C.tree.levels, max = L[L.length - 1].at;
+    const fx = trPlan(t, max);
+    const got = trGot && performance.now() - trGot.at < 900 && !reduced() ? trGot : (trGot = null);
+    const steps = t.levels.map((l, k) => {
+      const lit = !!fx && fx.lv[k] >= 0, ic = TR_STEP[k % TR_STEP.length];
+      return `<div class="ny-tl${l.got ? ' got' : l.reached ? ' on' : ''}${lit ? ' ny-tr-lit' : ''}"${lit ? ` style="animation-delay:${Math.round(fx.lv[k] - fx.el)}ms"` : ''}><svg class="ny-tr-ic" viewBox="${ic[1]}" aria-hidden="true"><use href="#${ic[0]}"${ic[2] ? ` style="color:${ic[2]}"` : ''}/></svg><em>${fmt(l.at)}</em><span class="ny-tr-rws">${badgeRow(l.reward, 'sm')}</span>${l.got ? `<i class="ny-ck${got?.ks[k] ? ' ny-tr-in' : ''}">${CHECK}</i>` : ''}</div>`;
+    }).join('');
+    const sentAll = t.sent >= t.maxSent;
+    const canFrom = t.canFrom > now();
+    const mem = t.members.length ? t.members.map((m) => `<li><span class="ny-mav">${playerAva({ id: m.id, avatar: m.ava, photo: m.tgPhoto })}</span><b>${esc(m.nick)}</b>${m.given ? `<span class="ny-given">${CHECK}${$t('подарено')}</span>`
+      : `<button class="btn${sentAll || canFrom ? '' : ' primary'} ny-giftb" data-a="nyGift" data-id="${m.id}"${sentAll || canFrom ? ' disabled' : ''}>${IC('gift')}<span>${$t('Подарить')}</span></button>`}</li>`).join('')
+      : `<li class="empty"><span>${$t('В гильдии пока только ты')}</span></li>`;
+    // подарки сегодня — шариками (если их в день не больше шести): отправленные залиты, оставшиеся пустые; только что отправленный появляется один раз
+    const pips = !(t.maxSent > 0 && t.maxSent <= 6) ? '' : Array.from({ length: t.maxSent }, (_, i) => { const pop = !!fx && fx.gift && i === t.sent - 1; return `<i class="${i < t.sent ? 'on' : ''}${pop ? ' ny-tr-in' : ''}"${pop ? ` style="animation-delay:${Math.round(-fx.el)}ms"` : ''}></i>`; }).join('');
+    return `<section class="ny-sec ny-tree">
+      <div class="ny-tree-art">${trScene(trShown(t.n, max), t.levels.map((l) => t.n >= l.at), fx)}
+        <div class="ny-tree-cnt"><b${fx ? ` class="ny-tr-bump" style="animation-delay:${Math.round(fx.t0 - fx.el)}ms"` : ''}>${fmt(t.n)}</b><small>${pl(t.n, 'игрушка', 'игрушки', 'игрушек')}</small></div></div>
+      <div class="ny-card ny-tr-card"><div class="ny-card-h"><b>${$t('Ступени ёлки')}</b><small>${t.mine >= t.minSent ? $t('ты подарила {0} — награды твои', t.mine) : $t('награды — тем, кто подарил хотя бы {0}: у тебя {1}', t.minSent, t.mine)}</small></div>
+        <div class="ny-tls">${steps}</div>
+        ${t.ready ? `<button class="btn primary ux-slash ux-hot block" data-a="nyTreeClaim"><span>${$t('Забрать награды ёлки')}</span></button>` : ''}</div>
+      <div class="ny-card ny-tr-card"><div class="ny-card-h ny-tr-hp"><b>${$t('Подарки сегодня: {0} из {1}', t.sent, t.maxSent)}</b><small>${canFrom ? $t('дарить можно со вторых суток в гильдии') : $t('тебе +{0}, ей +{1} снежинок', C.snow.giftSent, C.snow.giftGot)}</small>${pips ? `<span class="ny-tr-pips" aria-hidden="true">${pips}</span>` : ''}</div>
+        <ul class="ny-mems">${mem}</ul></div>
+    </section>`;
+  }
+  // После «Подарить» игрушка летит от нажатой кнопки на своё место на ёлке: два вложенных элемента дают дугу из двух сдвигов
+  // (только transform и opacity), WAAPI без fill — доиграла, элемент убран, анимаций не остаётся. Шарик на месте появляется
+  // в момент прилёта (trPlan, t0).
+  function trFly() {
+    const from = trGiftFrom;
+    trGiftFrom = null;
+    const seat = $('#overlay .ny-tr-land'), host = seat?.closest('.ny-tree-art'), pic = host?.querySelector('.ny-tr-svg');
+    if (!from || !pic || !trFx?.gift || reduced() || !host.animate) return;
+    const a = seat.getBoundingClientRect(), h = host.getBoundingClientRect(), k = pic.getBoundingClientRect().width / 300;
+    const x = a.left + a.width / 2, y = a.top + a.height / 2;
+    const fly = document.createElement('i');
+    fly.className = 'ny-tr-fly';
+    fly.style.cssText = `left:${(x - h.left).toFixed(1)}px;top:${(y - h.top).toFixed(1)}px;color:${seat.style.color}`;
+    fly.innerHTML = `<b style="width:${(18 * k).toFixed(1)}px;height:${(20 * k).toFixed(1)}px;margin:${(-11 * k).toFixed(1)}px 0 0 ${(-9 * k).toFixed(1)}px"><svg viewBox="-9 -11 18 20" aria-hidden="true"><use href="#nyTrBall"/></svg></b>`;
+    host.appendChild(fly);
+    const dx = from.left + from.width / 2 - x, dy = from.top + from.height / 2 - y;
+    const go = fly.animate([{ transform: `translateX(${dx.toFixed(1)}px)` }, { transform: 'translateX(0)' }], { duration: TR_FLY, easing: 'cubic-bezier(.45,0,.6,1)' });
+    fly.firstChild.animate([{ transform: `translateY(${dy.toFixed(1)}px) scale(1.8)`, opacity: 0 }, { opacity: 1, offset: 0.14 }, { transform: 'translateY(0) scale(1)', opacity: 1 }], { duration: TR_FLY, easing: 'cubic-bezier(.15,.75,.35,1)' });
+    go.onfinish = go.oncancel = () => fly.remove();
+  }
+  async function gift(d) {
+    const to = Number(d.id);
+    if (!Number.isSafeInteger(to)) return;
+    const btn = () => $(`#overlay .ny-giftb[data-id="${to}"]`)?.getBoundingClientRect();
+    const at = btn();
+    let r;
+    try { r = await api('ny/gift', { to }); } catch { return; }
+    if (S.nyV) S.nyV.tree = r.tree;
+    haptic('light');
+    sfx?.('gift');
+    toast($t('Подарок отправлен: +{0} снежинок, игрушка — на ёлку', r.snow));
+    trGiftFrom = btn() || at || null; // откуда летит игрушка: место нажатой кнопки на экране сейчас
+    draw();
+    trFly();
+    if (r.path?.length) after({ path: r.path });
+  }
+  async function treeClaim() {
+    const had = (S.nyV?.tree?.levels || []).map((l) => !!l.got);
+    let r;
+    try { r = await api('ny/tree/claim', {}); } catch { return; }
+    if (S.nyV) S.nyV.tree = r.tree;
+    const all = r.got.reduce((acc, g) => { for (const k in g) if (typeof g[k] === 'number') acc[k] = (acc[k] || 0) + g[k]; return acc; }, {});
+    rewardToast(badges(all).map((b) => `${b.n} ${b.t}`).join(' · '), $t('Награды ёлки'), 'gift');
+    trGot = { at: performance.now(), ks: (r.tree?.levels || []).map((l, k) => !!l.got && !had[k]) }; // галочки взятых сейчас ступеней появляются один раз
+    draw();
+  }
+
+  return { tree, gift, treeClaim, draw };
+}
+
+const PH = '<div class="ph">Здесь в игре картинка ёлки tree.webp.<br>Файл остался на компьютере, в облаке его нет.</div>';
+const SNOW_IC = '<svg viewBox="0 0 24 24"><g stroke="#7fd8ff" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></g></svg>';
+const ICONS = { gtoken: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#ffc94a" stroke="#0b0516" stroke-width="1.6"/><circle cx="12" cy="12" r="4" fill="none" stroke="#f09a1c" stroke-width="2"/></svg>',
+  gift: '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2" fill="#ff5aa5" stroke="#0b0516" stroke-width="1.5"/><rect x="3" y="7" width="18" height="4" rx="1.3" fill="#ff88c2" stroke="#0b0516" stroke-width="1.5"/><path d="M12 7v13" stroke="#fff1c6" stroke-width="2.2"/></svg>' };
+const NAMES = ['Мика', 'Сора', 'Юки', 'Рин'];
+const AT = [60, 150, 300, 500];
+const levels = (n, got) => AT.map((at, k) => ({ at, reward: { nySnow: 100 * (k + 1), gtok: 5 }, reached: n >= at, got: !!got[k] && n >= at }));
+const mkTree = (n) => { const lv = levels(n, []); return { guild: 77, n, mine: 8, minSent: 3, sent: 0, maxSent: 3, canFrom: 0, levels: lv, ready: lv.some((l) => l.reached && !l.got), members: NAMES.map((nick, i) => ({ id: i + 1, nick, ava: 'a', tgPhoto: '', given: false })) }; };
+let cur = mkTree(175), lite = false;
+const panels = [];
+const toastEl = document.getElementById('toast'); let toastT;
+const say = (s) => { toastEl.textContent = s; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 2600); };
+function mount(host, make, css, post) {
+  const root = host.attachShadow({ mode: 'open' });
+  root.innerHTML = '<style>' + COMMON_CSS + css + '</style><div id="overlay"><div class="ny-body" data-tab="tree"></div></div>';
+  const p = { host, root, make, post, game: null, S: null };
+  const mem = {};
+  p.start = () => {
+    for (const k in mem) delete mem[k];
+    p.S = { me: { id: 7471, ny: {} }, roster: { ny: { tree: { levels: AT.map((at) => ({ at })) }, snow: { giftSent: 10, giftGot: 25 } } }, nyV: { tree: cur } };
+    const doc = { querySelector: (q) => root.querySelector(q), createElement: (t) => document.createElement(t), documentElement: host };
+    const ls = { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
+    const others = () => panels.filter((o) => o !== p).forEach((o) => { o.S.nyV.tree = cur; o.game.draw(); });
+    const ctx = { S: p.S, fx: {}, post, SNOW_IC,
+      esc: (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
+      fmt: (n) => String(n), pl: (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c),
+      IC: (k) => ICONS[k] || '', playerAva: (m) => `<span class="card" style="background:hsl(${m.id * 67 + 250} 55% 48%)">${NAMES[m.id - 1][0]}</span>`,
+      toast: say, rewardToast: (s, h) => say(h + ': ' + s), haptic() {}, sfx() {}, now: () => Date.now(),
+      $t: (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i]),
+      api: async (path, d) => {
+        const t = cur;
+        if (path === 'ny/gift') {
+          if (t.sent >= t.maxSent) throw new Error('limit');
+          const n = t.n + 1, got = t.levels.map((l) => l.got), lv = levels(n, got);
+          cur = { ...t, n, mine: t.mine + 1, sent: t.sent + 1, levels: lv, ready: lv.some((l) => l.reached && !l.got), members: t.members.map((m) => (m.id === d.to ? { ...m, given: true } : m)) };
+          setTimeout(others, 0);
+          return { snow: 10, tree: cur };
+        }
+        const got = t.levels.filter((l) => l.reached && !l.got).map((l) => l.reward);
+        cur = { ...t, ready: false, levels: t.levels.map((l) => ({ ...l, got: l.reached })) };
+        setTimeout(others, 0);
+        return { got, tree: cur };
+      } };
+    p.game = make(doc, ls, performance, ctx);
+    p.game.draw();
+  };
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+    const a = b.dataset.a;
+    if (a === 'nyGift') p.game.gift({ id: b.dataset.id });
+    else if (a === 'nyTreeClaim') p.game.treeClaim();
+    else if (a === 'nyGo') say('В игре эта кнопка открывает поиск гильдии');
+  });
+  panels.push(p); p.start();
+}
+mount(document.getElementById('pBase'), makeBase, BASE_CSS, (h) => h.replace(/<img src="\/visuals\/ny\/tree\.webp[^>]*>/g, PH));
+mount(document.getElementById('pFable'), makeFable, FABLE_CSS, (h) => h);
+function setAll(t, restart) { cur = t; panels.forEach((p) => { if (restart) p.start(); else { p.S.nyV.tree = cur; p.game.draw(); } }); }
+const nBtns = [...document.querySelectorAll('[data-n]')];
+nBtns.forEach((b) => b.addEventListener('click', () => {
+  nBtns.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+  setAll(b.dataset.n === 'none' ? { guild: 0 } : mkTree(Number(b.dataset.n)), false);
+}));
+document.getElementById('bLite').addEventListener('click', (e) => { lite = !lite; e.currentTarget.setAttribute('aria-pressed', String(lite)); panels.forEach((p) => p.host.classList.toggle('lite', lite)); setAll(cur, false); });
+document.getElementById('bAgain').addEventListener('click', () => setAll(cur.guild ? mkTree(cur.n - cur.sent) : cur, true));
+
+</script>
+</body>
+</html>
